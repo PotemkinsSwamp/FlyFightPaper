@@ -207,6 +207,13 @@ link("Rewards",87776816300043,4,127387145271610)
 link("Missions",120331771075457,5,102293582971435)
 link("Overlook",118655728797714,6,127387145271610)
 link("Play",118655728797714,7,81270758839816,"Play")
+-- Only choosing a lesson ends the visit. Back just closes the existing board.
+local training=me.PlayerGui:WaitForChild("TrainingBoard")
+local cover=training:WaitForChild("Cover")
+local function openTraining()
+    if leaving or cover.Visible then return end
+    require(me.PlayerScripts.FlyFightPaper.Tutorial).choose(leave)
+end
 local function stop()
     local stopName=me:GetAttribute("LastStop")
     local id=me:GetAttribute("PlaceView")
@@ -223,6 +230,7 @@ local function stop()
         local at=me.Character:GetPivot().Position
         cam.CFrame=CFrame.lookAt(at+(-dir*11.5+Vector3.new(0,5,0))*spots.units[id],at+(dir*6+Vector3.new(0,1.5,0))*spots.units[id])
     end
+    if stopName=="Training" then openTraining();return end
     if stopName=="Duels" and not leaving then
         require(me.PlayerScripts.FlyFightPaper.DuelMenu).open()
         return
@@ -231,7 +239,7 @@ local function stop()
     if page and not leaving then require(me.PlayerScripts.FlyFightPaper.MenuController).show(page,page=="missions" or page=="playtime") end
 end
 me:GetAttributeChangedSignal("NewStop"):Connect(stop)
-local prompt,lookingThroughScope=require(club.Stations).bind(me,screen,leave)
+local prompt,lookingThroughScope=require(club.Stations).bind(me,screen,openTraining)
 local function enter()
     if me:GetAttribute("InMatch") then return end
     leaving=false
@@ -260,11 +268,13 @@ local function tick(dt)
     end
     local on=not leaving and home
     tour.Visible=leaving and home
-    screen.Enabled=on
+    screen.Enabled=on and not cover.Visible
     directory.Visible=on and visible
     if not on then restore();return end
     for _,gui in me.PlayerGui:GetChildren() do
-        if gui:IsA("ScreenGui") and gui.Enabled and gui~=screen and gui~=hud and gui.Name~="TouchGui" and gui.Name~="Chat" then
+        -- PaperUI waits for the invisible Warm layer to draw each missing picture.
+        if gui:IsA("ScreenGui") and gui.Enabled and gui~=screen and gui~=hud and gui~=training
+            and gui.Name~="Warm" and gui.Name~="TouchGui" and gui.Name~="Chat" then
             suppressed[gui]=true;gui.Enabled=false
         end
     end

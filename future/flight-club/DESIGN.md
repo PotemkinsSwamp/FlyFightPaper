@@ -8,6 +8,8 @@ Alan found the first detailed pass crowded the Shop and Duels against Hangar and
 
 ### Completed in the local file
 
+- Walking speed is now 20 plaza units per second instead of 12 at all three sites. The Training shortcut and stand both bring up the lesson picker over the plaza. Back keeps the same walker in place. Choosing a lesson calls the existing exit before practice begins. Keep the invisible Warm layer active so the Training artwork can load.
+
 - Fitted the six detailed stands to both Classroom City studies. Bell Tower keeps the original pillars and crosswalk. The smaller desk uses a cutting mat with scale marks, a runway, and a pencil gate. Dimensions are measured in pilot units, with 2 world studs per unit inside the volcano, 1.06 at the tower and 0.9 on the desk. Visitor scale, steps, display positions, camera and collision checks use the same multiplier.
 - Shifted Shop and Duels toward spawn, moved Training and Missions toward the other exit and offset Hangar and Rewards along the sides. The closest two station envelopes were separated by 9.43 studs in the volcano, 5.00 at the tower and 4.24 on the desk. See [measurements and checks](../../docs/playtests/2027-01-01-flight-club-test-sync.md).
 - Hangar now follows the player's selected custom loadout or ready-made class and its worn skin. No hardcoded Crystal Jet. The two Shop models are intentionally merchandise. Both buttons and proximity prompts open Missions and Rewards as overlays on the room.

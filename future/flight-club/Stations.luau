@@ -4,7 +4,7 @@ local V=Vector3.new
 local list={
     {"Shop","shop",-19,9},{"Hangar","hangar",-20,-23},
     {"Rewards","playtime",-19,25},{"Missions","missions",20,26},
-    {"Practice","training",21,-23},{"Duels","duel",18.8,12.4},
+    {"Training","training",21,-23},{"Duels","duel",18.8,12.4},
     {"Observation","watch",0,-20}
 }
 local spots=require(script.Parent.Locations)
@@ -20,7 +20,7 @@ for i,site in spots.stands do
     walkIn[i]={pose=CFrame.new(site[1],0,site[2])*CFrame.Angles(0,math.rad(site[3]),0),width=site[4],front=site[5]}
 end
 local sign=Font.new("rbxasset://fonts/families/Kalam.json",Enum.FontWeight.Bold)
-function Stations.bind(me,screen,onExit)
+function Stations.bind(me,screen,openTraining)
     local menu=require(me.PlayerScripts.FlyFightPaper.MenuController)
     local button=Instance.new("ImageButton")
     button.Name="Station";button.BackgroundTransparency=1
@@ -75,8 +75,7 @@ function Stations.bind(me,screen,onExit)
     local function try()
         if not button.Visible then return end
         if nextAction=="training" then
-            onExit()
-            task.delay(.4,function()require(me.PlayerScripts.FlyFightPaper.Tutorial).choose(function()end)end)
+            openTraining()
         elseif nextAction=="duel" then require(me.PlayerScripts.FlyFightPaper.DuelMenu).open()
         elseif nextAction=="watch" then if deck then scope() else say("Watch the flyby") end
         elseif nextAction then menu.show(nextAction,nextAction=="playtime" or nextAction=="missions") end

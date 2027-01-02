@@ -9,6 +9,7 @@ local locations=require(Club.Locations)
 local auto=require(script.Parent.Autopilot)
 local rating=require(Storage.FlyFightPaper.Shared.PilotRating)
 local scale=locations.scale
+local walkSpeed=20 -- In plaza units per second, independent of the room's scale.
 local event=Instance.new("RemoteEvent")
 event.Name="Tour"
 local stands={}
@@ -82,7 +83,7 @@ local function move(player,key)
         local normal=character:GetAttribute("ClubScale")
         if normal and h then
             character:ScaleTo(normal*unit)
-            h.WalkSpeed=12*unit
+            h.WalkSpeed=walkSpeed*unit
             h.JumpHeight=4*unit
         end
         character:PivotTo(locations[key]*CFrame.new(locations.spawn*unit))
@@ -124,7 +125,7 @@ local function added(player)
             end
         end
         if hi>lo then character:SetAttribute("ClubScale",character:GetScale()*5.35/(hi-lo)) end
-        h.WalkSpeed=scale*12
+        h.WalkSpeed=scale*walkSpeed
         h.UseJumpPower=false
         h.JumpHeight=4*scale
         h.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
