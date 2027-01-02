@@ -15,9 +15,12 @@ for i,t in list do
     plaza[i]={t[1],t[2],v[1],v[2]}
 end
 table.insert(plaza,{"Observation","watch",0,104})
+local walkIn={}
+for i,site in spots.stands do
+    walkIn[i]={pose=CFrame.new(site[1],0,site[2])*CFrame.Angles(0,math.rad(site[3]),0),width=site[4],front=site[5]}
+end
 local sign=Font.new("rbxasset://fonts/families/Kalam.json",Enum.FontWeight.Bold)
 function Stations.bind(me,screen,onExit)
-    local root=game.ReplicatedStorage.FlyFightPaper
     local menu=require(me.PlayerScripts.FlyFightPaper.MenuController)
     local button=Instance.new("ImageButton")
     button.Name="Station";button.BackgroundTransparency=1
@@ -31,6 +34,41 @@ function Stations.bind(me,screen,onExit)
     line.TextScaled=true;line.FontFace=sign;line.TextColor3=Color3.fromRGB(35,25,21)
     line.BackgroundTransparency=1;line.Parent=button
     local nextAction,notice,stopAt
+    local run=game:GetService("RunService")
+    local through,deck
+    local function release()
+        if not through then return end
+        run:UnbindFromRenderStep('ClubTelescope')
+        local cam=workspace.CurrentCamera
+        cam.FieldOfView=through.fov
+        cam.CFrame=through.pose
+        cam.CameraType=Enum.CameraType.Custom
+        through=nil
+    end
+    local function scope()
+        if through then release();return end
+        if not deck then return end
+        local cam=workspace.CurrentCamera
+        through={pose=cam.CFrame,fov=cam.FieldOfView,deck=deck}
+        local base=spots.Volcano*CFrame.Angles(0,deck==1 and math.pi or 0,0)
+        local eye=base*CFrame.lookAt(V(16,13,-229),V(0,43,-465))
+        local character=me.Character
+        local start=character:GetPivot().Position
+        run:BindToRenderStep("ClubTelescope",Enum.RenderPriority.Last.Value+11,function()
+            if me.Character~=character or not character.Parent or (start-character:GetPivot().Position).Magnitude>5 then
+                release()
+                return
+            end
+            cam.CameraType=Enum.CameraType.Scriptable
+            cam.CFrame=eye
+            cam.FieldOfView=32
+        end)
+    end
+    screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+        if not screen.Enabled then release() end
+    end)
+    me:GetAttributeChangedSignal("Arrival"):Connect(release)
+    me:GetAttributeChangedSignal("NewStop"):Connect(release)
     local function say(message)
         notice=message;stopAt=os.clock()+2
     end
@@ -40,7 +78,7 @@ function Stations.bind(me,screen,onExit)
             onExit()
             task.delay(.4,function()require(me.PlayerScripts.FlyFightPaper.Tutorial).choose(function()end)end)
         elseif nextAction=="duel" then say("Local court preview")
-        elseif nextAction=="watch" then say("Watch the flyby")
+        elseif nextAction=="watch" then if deck then scope() else say("Watch the flyby") end
         elseif nextAction then menu.show(nextAction) end
     end
     button.Activated:Connect(try)
@@ -48,16 +86,33 @@ function Stations.bind(me,screen,onExit)
         if not used and key.KeyCode==Enum.KeyCode.E and screen.Enabled then try() end
     end)
     local last
-    return function(pos,id,enabled)
-        if not enabled then button.Visible=false;return end
+    local function refresh(pos,id,enabled)
+        if not enabled then release();button.Visible=false;return end
         local best,title=5.6,nil
         nextAction=nil
         for _,target in (if id=="Volcano" then plaza else list) do
             local d=(pos-V(target[3],0,target[4]))*V(1,0,1)
             if d.Magnitude<best then best=d.Magnitude;title=target[1];nextAction=target[2] end
         end
+        deck=nil
         local mat
         if id=="Volcano" then
+            -- Keep the prompt through the open sides and at the actual counter.
+            if math.abs(pos.Z)>93 then
+                deck=if pos.Z>0 then 1 else -1
+                if through and through.deck~=deck then release() end
+                title=if through then "Leave telescope" else "Use telescope"
+                nextAction="watch"
+            elseif not title then
+                for i,zone in walkIn do
+                    local localPos=zone.pose:PointToObjectSpace(pos)
+                    if math.abs(localPos.X)<zone.width and localPos.Z>=-8 and localPos.Z<=zone.front then
+                        title=plaza[i][1]
+                        nextAction=plaza[i][2]
+                        break
+                    end
+                end
+            end
             local q=spots.courts:PointToObjectSpace(pos)*V(1,0,1)
             for _,k in {-1,1} do
                 for _,team in {-1,1} do
@@ -85,6 +140,7 @@ function Stations.bind(me,screen,onExit)
                 end
             end
         end
+        if not deck then release() end
         if last and last.Parent then last.Color=Color3.fromRGB(255,250,241) end
         last=nil
         if mat then
@@ -102,5 +158,6 @@ function Stations.bind(me,screen,onExit)
         button.Visible=title~=nil
         if title then line.Text=if notice and os.clock()<stopAt then notice else title end
     end
+    return refresh,function() return through~=nil end
 end
 return Stations

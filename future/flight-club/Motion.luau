@@ -105,11 +105,12 @@ function Kit.flying(base,key,view,me)
     local front=dart(2,13)
     local chase=dart(3,12)
     local loop=dart(4,12)
-    local p1=Kit.display(view,3,6.3)
-    local p2=Kit.display(view,2,6.3)
-    local pad=Kit.display(view,4,14)
+    local p1=Kit.display(view,3,if key=="Volcano" then 14.6 else 6.3)
+    local p2=Kit.display(view,2,if key=="Volcano" then 15.2 else 6.3)
+    local pad=Kit.display(view,4,if key=="Volcano" then 27 else 14)
     local shop=if key=="Volcano" then C(-76,0,72)*A(0,math.rad(134),0) else CFrame.identity
-    local hangar=if key=="Volcano" then C(-110,10,0) else C(-40,6,-57)
+    local hangar=if key=="Volcano" then C(-110,12.5,0) else C(-40,6,-57)
+    local hover=if key=="Volcano" then 12.5 else 9.5
     local clock=workspace:GetServerTimeNow()
     local scope=if key=="Volcano" then -272 elseif key=="Desk" then -107 else -34
     local function pass(t,phase)
@@ -153,8 +154,8 @@ function Kit.flying(base,key,view,me)
         aim(chase,pass(t,-.45),pass(t+.03,-.45),.65*math.cos(t*1.46-.9))
         aim(loop,intercept(t),intercept(t+.03),.47*math.sin(t*1.37))
         pad:PivotTo(base*hangar*C(0,.32*math.sin(t*1.7),0)*A(.12,t*.54,.09))
-        p1:PivotTo(base*shop*C(if key=="Volcano" then -20 else -49.2,9.5+.25*math.cos(t*2),if key=="Volcano" then 8 else 11.56)*A(.44,2.4+t*.6,-.24))
-        p2:PivotTo(base*shop*C(if key=="Volcano" then 20 else -26.8,9.5+.25*math.sin(t*2),if key=="Volcano" then 8 else 11.56)*A(.32,1.4-t*.63,.18))
+        p1:PivotTo(base*shop*C(if key=="Volcano" then -20 else -49.2,hover+.25*math.cos(t*2),if key=="Volcano" then 8 else 11.56)*A(.44,2.4+t*.6,-.24))
+        p2:PivotTo(base*shop*C(if key=="Volcano" then 20 else -26.8,hover+.25*math.sin(t*2),if key=="Volcano" then 8 else 11.56)*A(.32,1.4-t*.63,.18))
         local role=me:GetAttribute("Controller")
         if not role or role=="Pilot" then
             if ghost then ghost:Destroy();ghost=nil end

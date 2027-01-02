@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Flight Club](../docs/playtests/2027-01-01-volcano-plaza.md) has a walkable volcano layout and ten matched concepts for review. The published games are unchanged.
+- [Flight Club](../docs/playtests/2027-01-01-flight-club-build.md) has six detailed stands and two working telescopes in the local volcano. The published games are unchanged.
 
 - [Snow Day on Low](../docs/playtests/2026-12-31-light-snow.md) passed the 12-plane Studio check. Flying was smoother. Studio memory was higher.
 
@@ -20,7 +20,7 @@ Review the [backlog](../future/update-one/BACKLOG.md) and [integration gates](..
 
 ## Waiting on Alan
 
-- Compare the [two-deck volcano layout](../docs/decisions/2027-01-01-flight-club-plaza.md) with the art before choosing which stations to finish.
+- Try 3 in the local club. Walk into Shop, sit on a bench, use Overlook and press E. Review the scale, signs and the views from both decks.
 
 - Check Snow Day on a phone in a blizzard. Watch the ice warnings and the snowman as you approach.
 

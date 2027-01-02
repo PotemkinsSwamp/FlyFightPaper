@@ -58,6 +58,23 @@ local function leave()
     show.leave()
     remote:FireServer("Leave")
 end
+-- Let the local character release its own seat before the server relocates it.
+local movingSeat=false
+local function travel(key)
+    if movingSeat then return end
+    local ch=me.Character
+    local h=ch and ch:FindFirstChildOfClass("Humanoid")
+    if h and h.Sit and (spots.plaza[key] or typeof(spots[key])=="CFrame") then
+        movingSeat=true
+        h.Sit=false
+        h.Jump=true
+        h:ChangeState(Enum.HumanoidStateType.Jumping)
+        task.wait(.24)
+        movingSeat=false
+        if leaving or ch~=me.Character then return end
+    end
+    remote:FireServer(key)
+end
 local function activate(key)
     if key=="Original" then leave();return end
     if key=="Hide" then
@@ -67,7 +84,7 @@ local function activate(key)
         if visible then update() end
         return
     end
-    remote:FireServer(key)
+    travel(key)
 end
 local x=0
 for _,item in {{"Desk","1  Desk",107},{"Bell","2  Bell tower",154},{"Volcano","3  Volcano",141},{"Plane","Plane",91},{"Skill","Regular",104},{"Auto","Autopilot",118},{"Original","Game",86},{"Hide","Hide",72}} do
@@ -125,12 +142,12 @@ local function arrive()
         cam.FieldOfView=72
         cam.CameraType=Enum.CameraType.Custom
         cam.CameraSubject=ch:FindFirstChildOfClass("Humanoid")
-        local dist=if id=="Volcano" then 45 else 30
+        local dist=if id=="Volcano" then 68 else 30
         me.CameraMaxZoomDistance=dist;me.CameraMinZoomDistance=dist
         for j=1,9 do
             run.RenderStepped:Wait()
             if current~=counter then return end
-            cam.CFrame=CFrame.lookAt(root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,12,dist-1)),root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,4,-18)))
+            cam.CFrame=CFrame.lookAt(root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,if id=="Volcano" then 17 else 12,dist-1)),root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,4,-18)))
         end
         me.CameraMinZoomDistance=3;me.CameraMaxZoomDistance=140
     end)
@@ -178,7 +195,7 @@ local function link(name,id,n,col,open)
             leave()
             task.delay(.4,function()game.ReplicatedStorage.FlyFightPaper.RoundAction:FireServer("join")end)
         else
-            remote:FireServer(name)
+            travel(name)
         end
     end)
 end
@@ -199,6 +216,7 @@ local function stop()
         dir=(spots[id]*CFrame.Angles(0,math.rad(spots.plaza[stopName][3]),0)).LookVector
     end
     local cam=workspace.CurrentCamera
+    if id=="Volcano" then me.CameraMaxZoomDistance=32 end
     for i=1,7 do
         run.RenderStepped:Wait()
         if not me.Character then return end
@@ -209,7 +227,7 @@ local function stop()
     if page and not leaving then require(me.PlayerScripts.FlyFightPaper.MenuController).show(page) end
 end
 me:GetAttributeChangedSignal("NewStop"):Connect(stop)
-local prompt=require(club.Stations).bind(me,screen,leave)
+local prompt,lookingThroughScope=require(club.Stations).bind(me,screen,leave)
 local function enter()
     if me:GetAttribute("InMatch") then return end
     leaving=false
@@ -220,6 +238,8 @@ tour.Activated:Connect(enter)
 me:GetAttributeChangedSignal("Arrival"):Connect(arrive)
 local suppressed={}
 local last=0
+local walkZoom=false
+me:GetAttributeChangedSignal("Arrival"):Connect(function() walkZoom=false end)
 screen.Enabled=false
 local function restore()
     for gui in suppressed do if gui.Parent then gui.Enabled=true end end
@@ -241,7 +261,28 @@ local function tick(dt)
     end
     local id=me:GetAttribute("PlaceView")
     if id and me.Character and me:GetAttribute("ClubVisit") then
+        -- The underlying game may reclaim the camera after a trip or a cutscene.
+        -- Only the walker owns it here. Never interfere with a menu or a telescope.
+        local cam=workspace.CurrentCamera
+        if not lookingThroughScope() and cam.CameraType~=Enum.CameraType.Custom then
+            local pilot=me.Character:FindFirstChildOfClass("Humanoid")
+            if pilot then
+                cam.CameraSubject=pilot
+                cam.CameraType=Enum.CameraType.Custom
+            end
+        end
         show.step(me,workspace:GetServerTimeNow(),dt)
+        if id=="Volcano" then
+            local h=me.Character:FindFirstChildOfClass("Humanoid")
+            if h and (h.Sit or h.MoveDirection.Magnitude>.1) then walkZoom=true end
+            if walkZoom and h and me.CameraMinZoomDistance<4 then
+                -- Bring the entry panorama in to walking distance before a stall fills the view.
+                local zoom=me.CameraMaxZoomDistance
+                local limit=if h.Sit then 21 else 40
+                if zoom>limit then me.CameraMaxZoomDistance=math.max(limit,math.min(zoom,68)-65*dt)
+                elseif zoom<limit and not h.Sit then me.CameraMaxZoomDistance=limit end
+            end
+        end
         if not visible then label.Visible=false end
         if os.clock()-last>.1 then
             last=os.clock()

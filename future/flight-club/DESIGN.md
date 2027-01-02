@@ -2,7 +2,7 @@
 
 **Design record for Claude | January 1, 2027 | Alan's project**
 
-Alan is deciding what returning pilots should see when they join Fly Fight Paper. He chose to explore a walkable social lobby. He has **rejected the current visual execution**. The new [volcano comparison](../../docs/playtests/2027-01-01-volcano-plaza.md) uses measured placeholders and matched camera views. Alan is reviewing the ideas. No lobby design has been approved for release.
+Alan is deciding what returning pilots should see when they join Fly Fight Paper. He chose to explore a walkable social lobby. He rejected the original strip layout. The new [volcano comparison](../../docs/playtests/2027-01-01-volcano-plaza.md) uses measured placeholders and matched camera views. The [first detailed Studio pass](../../docs/playtests/2027-01-01-flight-club-build.md) is ready for his review. No lobby design has been approved for release.
 
 Start with the [latest volcano plan and camera instructions](../../docs/decisions/2027-01-01-flight-club-plaza.md) if continuing the design. This page preserves how we got here. The [local build guide](README.md) and [Studio record](../../docs/playtests/2027-01-01-flight-club.md) distinguish the working demo from future features.
 
@@ -73,7 +73,7 @@ The **hard rule** is that nothing a substitute earns or incurs goes onto the hum
 
 1. A partial reconstruction of the world gave a misleading sense of scale. Alan rejected it. He asked for a complete independent Update 1 copy and models worth reusing. His earlier request for a quick walkaround limited backend scope. It did not lower the bar for the visible town.
 2. The replacement uses the full offline game with private version 10 adaptations. There is one unpublished local place with three selectable locations. The original game screens, the staged visitors, aircraft, position highlights and simulated pilot counters are useful for testing. They don't establish a finished lobby or a real match running alongside the player.
-3. Alan rejected that pass too. A single street arrangement was repeated in three environments. Shop and Duels hid Hangar and Training. The shop was a small counter, the courts were cramped, the benches couldn't seat anyone and the lettering looked foreign to the game. The volcano largely wasted its chamber. **No current station or sign is approved for reuse as finished art.** Salvage working systems where useful.
+3. Alan rejected that pass too. A single street arrangement was repeated in three environments. Shop and Duels hid Hangar and Training. The shop was a small counter, the courts were cramped, the benches couldn't seat anyone and the lettering looked foreign to the game. The volcano largely wasted its chamber. The strip version was never approved as finished art. Salvage working systems where useful.
 4. The next review should show how the actual place works at pilot height. [The new floor plan and image process](../../docs/decisions/2027-01-01-flight-club-plaza.md) supersede the old dimensions and layout. A nice picture alone can't prove the walk or the views.
 
 ## 7. Loading and acceptance

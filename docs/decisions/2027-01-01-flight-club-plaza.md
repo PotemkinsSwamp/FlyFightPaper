@@ -1,6 +1,6 @@
 # Flight Club | Volcano plaza direction | January 1, 2027
 
-**Current instruction from Alan.** Keep the plaza at the center and turn every station toward it. Use both ends of the volcano. This replaces the strip arrangement in the [first walkthrough](2027-01-01-flight-club.md) and its early measurement sheet. The [menu design history](../../future/flight-club/DESIGN.md) explains why this lobby exists. Alan resumed the design study in Codex. The [photographed placeholders and concepts](../playtests/2027-01-01-volcano-plaza.md) are ready for review. No finished models have been approved.
+**Current instruction from Alan.** Keep the plaza at the center and turn every station toward it. Use both ends of the volcano. This replaces the strip arrangement in the [first walkthrough](2027-01-01-flight-club.md) and its early measurement sheet. The [menu design history](../../future/flight-club/DESIGN.md) explains why this lobby exists. Alan resumed the design study in Codex. The [photographed placeholders and concepts](../playtests/2027-01-01-volcano-plaza.md) are ready for review. Alan authorized the [first detailed build](../playtests/2027-01-01-flight-club-build.md) in the local volcano. Use Roblox parts for new geometry and existing game assets for illustrations. Only consider a new upload if a necessary visual cannot be made with what exists. No exception was used here.
 
 ## Stand in the center and look around
 

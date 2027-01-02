@@ -21,12 +21,12 @@ class Scene:
         self.module('Ground')
     def module(self,label):
         self.parent=group(label,self.base);self.origin=V
-    def part(self,name,x,y,z,w,h,d,col,angles=V,kind=1,mat=272,solid=False,alpha=0):
+    def part(self,name,x,y,z,w,h,d,col,angles=V,kind=1,mat=272,solid=False,alpha=0,axes=None):
         assert min(w,h,d)>0
-        ps=group(name,self.parent,'Seat' if name=='Sit' else 'Part').find('Properties')
+        ps=group(name,self.parent,'Seat' if name=='Sit' else ('WedgePart' if axes else 'Part')).find('Properties')
         for k,yes in [('Anchored',True),('CanCollide',solid),('CanTouch',name=='Sit'),('CanQuery',solid),('CastShadow',alpha==0)]:
             prop(ps,'bool',k,str(yes).lower())
-        if name!='Sit':prop(ps,'token','shape',kind)
+        if name!='Sit' and not axes:prop(ps,'token','shape',kind)
         prop(ps,'token','Material',mat)
         if self.yaw:
             t=deg(self.yaw)
@@ -40,7 +40,8 @@ class Scene:
         for k,v,j,l in zip('XYZ',(x,y,z),self.origin,(w,h,d)):
             E.SubElement(cf,k).text=str(round(v+j,5))
             E.SubElement(size,k).text=str(round(l,5))
-        for k,v in enumerate(rotation(*angles)):E.SubElement(cf,'R%d%d'%(k//3,k%3)).text=str(round(v,6))
+        matrix=mul(rotation(0,self.yaw,0),axes) if axes else rotation(*angles)
+        for k,v in enumerate(matrix):E.SubElement(cf,'R%d%d'%(k//3,k%3)).text=str(round(v,6))
     def ball(self,x,y,z,w,h,d,col,**kw):self.part('Bead',x,y,z,w,h,d,col,kind=0,**kw)
     def disc(self,x,y,z,w,h,col,front=False,**kw):
         self.part('Round',x,y,z,h,w,w,col,(0,90,0)if front else(0,0,90),kind=2,**kw)
@@ -356,142 +357,12 @@ def detail(s):
         p('Practice ring',2.11*sin(a),4.7+2.11*cos(a),3.27,.77,.22,.29,[red,blue,sun,jade,cream,blue][j%6],(0,0,-20*j))
     # The dark desk apron is the walking path. Keep the central lane clear.
 
-def plaza(s):
-    # Pilot units. Local +Z is each building's entrance. The two decks straddle
-    # the actual tunnel, whose center is at world X=0. No changes to the map.
-    p=s.part
-    s.module('Chamber')
-    s.disc(0,-.44,0,157,.84,'bf945c',solid=True)
-    for r,c in [(40,navy),(39,cream),(37,'c88e53'),(35,'e6bb79')]:
-        s.disc(0,.003+(40-r)*.007,0,r,.016,c)
-    for j in range(64):
-        a=deg(j*360/64)
-        p('Walk limit',77*sin(a),6,77*cos(a),8,12,.6,navy,(0,j*360/64,0),alpha=1,solid=True) if abs(sin(a))>.245 else None
-        if j%2==0 and abs(sin(a))>.27:
-            p('Rib',69*sin(a),26,69*cos(a),1,54,1.2,oak,(-17,j*360/64,0),mat=512)
-            s.ball(63*sin(a),26,63*cos(a),1.6,1.6,1.6,'ffe197',mat=288)
-    def turn(name,x,z,a):
-        s.module(name)
-        s.origin=(x,0,z)
-        s.yaw=a
-    def reset():
-        s.yaw=0
-    def seat(x,z):
-        for i in [-1,1]:
-            p('Support',x+i*3.5,.82,z,.44,1.65,2.5,navy,solid=True)
-            p('Post',x+i*3.5,2,z-1,.44,3.9,.45,navy,solid=True)
-        for i in range(3):
-            p('Plank',x,1.64,z-.75+i*.75,9,.25,.69,oak,solid=True)
-        for y in [2.7,3.54]:p('Plank',x,y,z-1.16,9,.68,.25,wood,solid=True)
-        for i in [-1,1]:p('Sit',x+2.25*i,1.77,z,3.9,.14,1.95,navy,solid=True,alpha=1)
-    for side in [-1,1]:
-        turn('North deck' if side==-1 else 'South deck',0,0,0 if side==-1 else 180)
-        p('Walk',0,-.45,-93,37.5,.84,43,'e8bd77',solid=True)
-        p('Deck edge',0,-2,-102,65,3.76,30,edge,solid=True)
-        p('Walk',0,-.08,-102,64,.1,29,'e8bd77',solid=True)
-        for k in (-1,1):
-            p('Edge',k*18.9,2,-81,.5,5,14,oak,solid=True)
-            for x,z,w,d in [(32*k,-102,.5,30),(k*25,-87.6,14,.5),(k*16,-116,32,.5)]:
-                p('Rail',x,3.1,z,w,.46,d,navy)
-                p('Rail',x,1.5,z,w,.22,d,wood)
-                p('Walk limit',x,5,z,w,10,d,navy,solid=True,alpha=1)
-                for t in range(5):
-                    p('Post',x+(t-2)*w*.25,1.7,z+(t-2)*d*.25,.6,3.4,.6,oak)
-            seat(21*k,-92)
-        scope(s,8,-111)
-        for k in (-1,1):
-            p('Post',k*15,9,-65,1.5,18,1.5,navy,solid=True)
-            for j,c in enumerate([red,sun,teal]):p('Band',k*15,1+1.5*j,-65,2,1.45,2,c)
-        p('Header',0,17,-65,35,5.6,1.15,navy)
-        label(s,'FLIGHT CLUB',0,17,-64.32,33,4.7,cream,0,navy)
-        reset()
-    # Six independent shopfronts. All face the origin.
-    for name,x,z,a,w,d,c in [
-        ('Shop',-38,36,134,38,23,red),('Duels',38,36,-134,40,33,blue),
-        ('Hangar',-55,0,90,32,21,teal),('Rewards',55,0,-90,32,21,'b84935'),
-        ('Training',-36,-39,43,34,21,blue),('Missions',36,-39,-43,34,21,jade)]:
-        turn(name,x,z,a)
-        front=d/2
-        duel=name=='Duels'
-        p('Border',0,.064,0,w,.17,d,edge,solid=True)
-        p('Mat',0,.17,0,w-.5,.065,d-.5,'f6d59f',solid=True)
-        for side in [-1,1]:
-            for j in [-1,1]:
-                p('Pillar',side*(w/2-.45),7.1,j*(front-.55),.88,14,.88,oak,solid=True)
-                p('Band',side*(w/2-.45),1.34,j*(front-.55),1.15,2.35,1.12,c)
-        p('Wall',0,6.2,-front+.2,w-.5,12,.52,c if not duel else navy,solid=True)
-        p('Header',0,13.7,front-.6,w+1,2.3,1.52,c)
-        label(s,name.upper(),0,14.62,front+.47,17 if not duel else 18,4.3,cream,0,ink)
-        if not duel:
-            p('Roof',0,13.35,0,w+1,.62,d+1,c,solid=True)
-            for j in range(11):
-                p('Awning',(j-5)*w/11,12.08,front+.5,w/11,.38,3.5,c if j%2==0 else cream,(14,0,0))
-        if duel:
-            for k in [-1,1]:
-                for count,t in [(1,-10.15),(2,5.5)]:
-                    cx=k*9.55
-                    depth=9 if count==1 else 17.5
-                    p('Border',cx,.3,t,18,.17,depth,navy,solid=True)
-                    for side in [-1,1]:
-                        xx=cx+side*4.35
-                        shade=red if side<0 else blue
-                        p('Mat',xx,.42,t,8.58,.12,depth-.5,shade,solid=True)
-                        for h in range(count):
-                            zz=t+(h-(count-1)*.5)*8.38
-                            s.disc(xx,.504,zz,7.65,.04,ivory)
-                            s.disc(xx,.544,zz,6.67,.04,shade)
-                    p('Peg',cx,2.2,t-depth/2,.34,4.4,.36,oak)
-                    label(s,str(count)+'v'+str(count),cx,4.4,t-depth/2+.22,5,2.28,cream)
-            label(s,'1v1',0,9,-front+.7,8,3,cream)
-            for side in [-1,1]:p('Flag',side*11,9,-front+.58,11,3,.13,red if side<0 else blue)
-        if name=='Shop':
-            p('Counter',0,2,-5,20,3.65,3.3,navy,solid=True)
-            for side in [-1,1]:
-                x1=side*10
-                s.disc(x1,1.4,4,9,2.4,navy,solid=True)
-                s.disc(x1,2.7,4,8.8,.27,sun)
-                s.disc(x1,2.9,4,7.9,.14,cream,mat=288)
-                for j in range(3):
-                    p('Shelf',side*11,4+2.65*j,-10,12,.28,2,oak)
-                    for h in range(4):p('Stock',side*11-4.1+2.78*h,5+j*2.65,-10,2.29,1.77,1.84,[sun,navy,jade,cream][(h+j)%4])
-            label(s,'Shop',0,8.4,-10.7,8,3.8,cream)
-        elif name=='Hangar':
-            s.disc(0,1.13,0,17,1.8,navy,solid=True)
-            s.disc(0,2.11,0,16,.16,sun)
-            for q in [-1,1]:
-                p('Cabinet',q*12,3,-7,5,5.7,4,red,solid=True)
-                for j in range(4):p('Band',q*12,1+j*1.3,-4.9,4.2,.4,.22,cream)
-        elif name=='Rewards':
-            for q in [-1,1,0]:
-                y=1 if q else 1.35
-                p('Cabinet',q*9.8,2.65*y,-1,7*y,5*y,6*y,sun if not q else blue,solid=True)
-                p('Curved lid',q*9.8,5*y,-1,7*y,6*y,6*y,red if not q else sky,kind=2)
-                p('Band',q*9.8,4*y,-1,1.6*y,2*y,6.2*y,oak)
-        elif name=='Training':
-            for q in [-1,0,1]:
-                for j in range(4):s.disc(9*q,6.9,-6+j*.21,7.65-1.95*j,.32,red if j%2==0 else cream,True)
-            p('Counter',0,2,4,26,3.6,3,oak,solid=True)
-        elif name=='Missions':
-            p('Cork',0,6.1,-5,28,11.4,1,card,solid=True)
-            for q in [-1,0,1]:
-                label(s,['Daily','Weekly','Goals'][q+1],q*8.8,9.4,-4.17,8,2.7,cream)
-                for j in range(2):p('Paper',q*8.8,3+j*3,-4.2,6.9,2.53,.15,ivory,(0,0,q*3-j*4))
-        reset()
-    for k in [-1,1]:
-        for j in [-1,1]:
-            turn('Seating',k*20,j*12,-120*k if j>0 else -60*k)
-            seat(0,0)
-            reset()
-    turn('Pilot station',-22,57,0)
-    p('Seat',0,1.7,0,3.1,.54,3,blue,solid=True)
-    p('Console',0,2.47,-2.2,5.7,.38,1.7,oak,solid=True)
-    p('Chair support',0,.85,0,.7,1.7,.7,navy)
-    s.save()
-
 def make(which):
     s=Scene(which);p=s.part
     # One pilot unit = two studs. No movement of the surrounding map.
-    if which=='Volcano':return plaza(s)
+    if which=='Volcano':
+        from club_chamber import plaza
+        return plaza(s)
     desk=which=='Desk'
     far= -36 if desk else -43
     back=37 if desk else 52

@@ -5,12 +5,35 @@ local locations=require(assets.Locations)
 local kit=require(assets.Motion)
 local V=Vector3.new
 local font=Font.new("rbxasset://fonts/families/Kalam.json",Enum.FontWeight.Bold)
-local function ink(p,c,name,reverse)
+local ui=require(R.FlyFightPaper.Shared.UIAssets)
+local icons={
+    plane=ui.mainmenu.plane, star=ui.results.goldStar, drawing1=ui.mainmenu.drawing1,
+    drawing2=ui.mainmenu.drawing2, clipboard=ui.ingame.clipboard, pencil=ui.settings.pencil,
+    check=ui.settings.check, gift=ui.shop.iconGiftBox, paper=ui.shop.iconPaperSmall,
+    wrench=ui.deskMenu.wrench, ticket=ui.shop.tabTicket, clock=ui.shop.tabClock,
+    ruler=ui.settings.ruler,
+}
+local function mount(p,key)
+    local panel=Instance.new("SurfaceGui")
+    panel.Face=Enum.NormalId.Back
+    panel.LightInfluence=.08
+    panel.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
+    panel.PixelsPerStud=math.clamp(290/math.max(p.Size.X,p.Size.Y),10,44)
+    panel.MaxDistance=if p.Size.X<6 then 155 else 360
+    local picture=Instance.new("ImageLabel")
+    picture.BackgroundTransparency=1
+    picture.Size=UDim2.fromScale(1,1)
+    picture.Image=assert(icons[key],"Unknown club art "..key)
+    picture.ScaleType=Enum.ScaleType.Fit
+    picture.Parent=panel
+    panel.Parent=p
+end
+local function ink(p,c,name,reverse,large)
     local panel=Instance.new("SurfaceGui")
     panel.Face=if reverse then Enum.NormalId.Front else Enum.NormalId.Back
     panel.LightInfluence=0
     panel.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud
-    panel.PixelsPerStud=if #name==1 then 14 else 16
+    panel.PixelsPerStud=if large then 71/p.Size.Y elseif #name==1 then 14 else 16
     local l=Instance.new("TextLabel")
     l.Size=UDim2.fromScale(.96,.98)
     l.Position=UDim2.fromScale(.02,.055)
@@ -24,12 +47,18 @@ local function ink(p,c,name,reverse)
         l.Size=UDim2.fromScale(1.0,.92)
         l.Position=UDim2.fromScale(0,.01)
     end
+    if large then
+        -- TextScaled caps its font size regardless of the physical sign size.
+        panel.ClipsDescendants=false
+        l.Size=UDim2.fromScale(.98,1.30)
+        l.Position=UDim2.fromScale(.01,-.071)
+    end
     l.Text=name
     l.TextScaled=true
     l.BackgroundTransparency=1
     l.TextColor3=Color3.fromHex(c)
     local outline=Instance.new("UIStroke")
-    outline.Thickness=if #name==1 then .86 else .58
+    outline.Thickness=if large then 1.32 elseif #name==1 then .86 else .58
     outline.Color=l.TextColor3
     outline.Parent=l
     l.Parent=panel
@@ -81,7 +110,9 @@ local function prepare(scene)
     scene:SetAttribute("Dressed",true)
     for _,part in scene:GetDescendants() do
         local side,c,name=part.Name:match("^(%a+)|(%x+)|(.+)$")
-        if c then ink(part,c,name,side=="Back") end
+        if c then ink(part,c,name,side=="Back",side=="Title") end
+        local key=part.Name:match("^Decal|(%w+)$")
+        if key then mount(part,key) end
         if part:IsA("BasePart") and part.Material~=Enum.Material.Neon then
             local skin=if c then game.MaterialService:FindFirstChild("FFP Paper") else surfaces[part.Name]
             if skin then part.Material=skin.BaseMaterial;part.MaterialVariant=skin.Name end
@@ -128,7 +159,7 @@ local function fill(id,t)
     local base=locations[id]
     local points={{-11.8,10.2,65,0},{9.07,-7.55,-90,.373},{22.87,2.105,-90,.373},{28.53,7.495,90,.373},{-4,far,8,0},{14, -21, -41,0}}
     if id=="Volcano" then
-        points={{-23,25,-30,0},{0,0,0,0},{0,0,0,0},{0,0,0,0},{-5,-108,8,0},{-39,5,69,0}}
+        points={{-35,16,143,0},{0,0,0,0},{0,0,0,0},{0,0,0,0},{-5,-108,8,0},{-39,5,69,0}}
         for j,q in {V(-13.9,0,-10.15),V(5.2,0,1.31),V(13.9,0,9.69)} do
             local pt=locations.courts*q
             points[j+1]={pt.X,pt.Z,if j==3 then 136 else -44,.56}
