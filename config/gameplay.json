@@ -528,9 +528,8 @@
     "season": 1, "per_rank": 100, "people_only_from": 800, "duel_k": 40, "first_takedowns": [4, 10, 20.01]
   },
   "bots": {
-    "rating_comment": "Pilot rating (Alan 2026-12-08, docs/decisions/2026-12-08-bots-at-players-skill.md): every fold and every finishing place is a duel scored against the other plane's rating (Elo, scale 400). A new player's fights move it by the _new numbers, easing to _settled over settle_matches counted matches. Bot level = 1 + (rating - start) / points_per_level, 1 to 4. Each bot draws its skill as it takes a seat or comes back after a fold: the room's average bot level minus below_average, plus or minus spread at random, rounded to a tier; a room with a beginner never gets veterans or aces.",
+    "rating_comment": "Pilot rating (Alan 2026-12-08, docs/decisions/2026-12-08-bots-at-players-skill.md): every fold and every finishing place is a duel scored against the other plane's rating (Elo, scale 400). A new player's fights move it by the _new numbers, easing to _settled over settle_matches counted matches. Bot level = 1 + (rating - start) / points_per_level, 0 to 5. Against bots each fight moves it by bot_k_new easing to bot_k_settled, at most most_a_match a match, until the player wins the share in wins (at level 0, 1, 2, 3, 4, 5; Alan 2027-01-01); the finishing place counts against people only. Each bot draws its level as it takes a seat or comes back after a fold: the room's average, plus or minus spread at random; a room with a beginner never gets one over 2.",
     "rating": {
-      "tier_ratings": { "rookie": 1000, "regular": 1200, "experienced": 1400, "ace": 1600 },
       "start": 1000,
       "points_per_level": 200,
       "scale": 400,
@@ -539,7 +538,10 @@
       "place_k_new": 4,
       "place_k_settled": 1.5,
       "settle_matches": 30,
-      "below_average": 0.25,
+      "wins": [0.65, 0.65, 0.6, 0.5, 0.4, 0.4],
+      "bot_k_new": 48,
+      "bot_k_settled": 24,
+      "most_a_match": 150,
       "spread": 0.5
     },
     "beginner_comment": "Beginner rooms (Alan 2026-12-22, docs/plan/BEGINNER-WINS-PLAN.md; shared/BeginnerRules). Out after `matches` with `takedowns`, or after most_matches. rows, by a player's own lifetime takedowns (`below`): hits = their hits on bots count this many times; turn = the share of its turning a bot keeps while they chase it (within chased_studs, no more than chased_deg off their nose; a bot turning from a wall keeps all of it); dodge = how often a bot they shoot at dodges or runs (else it flies on); aim_error = how many times further a bot's aim wanders when it shoots at them; hurt = the share of its damage a bot does to them.",
@@ -581,6 +583,11 @@
     "objective_comment": "Airspace Control (Alan 2026-10-14): every bot splits its time between holding the zone and hunting. Each stint (objective_stint_seconds) it rolls objective_drive (by skill, plus the personality objective_bonus) to decide which. On the zone it circles at objective_orbit x radius and only chases enemies within objective_leash x radius of it; veterans (objective_preposition) head for the next zone during the warning.",
     "objective_stint_seconds": [8, 14],
     "tricks_comment": "Alan 2026-11-08. Every bot flies its build's trick (BotTactics.trick: Popper dart, Spitball first, else a close turn fight with the brake) and skill sets how well: each approach flies the trick (brakes, blasts, spitballs first) with chance trick_reliability, braking at 80 studs plus up to trick_error x 80 (a little under too). steal_notice: chances a second to notice a damaged plane in view and go for its fold; steal_bonus: studs a fully damaged plane is nearer when picking a target; switch_judgment: chance a switch is judged well (rolled once per target: finish the plane about to fold, never hop damaged to damaged; only planes within 500 studs). Bots fire whenever the targeting ring would show (1000 studs), each gun at its own lead, the guns meeting at that lead's distance. ace is Studio-only for now (DevBotTier ace or ace_mix); real lobbies decide in plan step 6.",
+    "beyond_comment": "The two ends of the ladder (Alan 2027-01-01): level 0 is a rookie with these numbers, level 5 an ace with these. Every level between slides, moves and habits included (DuelRules.skill).",
+    "beyond": {
+      "lowest": { "turn_factor": 0.58, "aim_error_deg": [14, 24], "fight_back": 0.05, "hesitate_seconds": [4, 7], "pull": 0.45 },
+      "highest": { "shaken_seconds": 0.9, "yo_yo": 0, "lag_pursuit": 0, "reverse_moves": { "break_turn": 1 } }
+    },
     "profiles": {
       "rookie": {
         "dodge_ahead_seconds": 0.6, "lead_accuracy": 0.7,
@@ -591,7 +598,7 @@
         "steal_bonus": 100,
         "switch_judgment": 0.15,
         "evade_cooldown_seconds": 5,
-        "evade_boost": false,
+        "evade_boost": 0,
         "reaction_seconds": [
           0.65,
           1.05
@@ -607,10 +614,10 @@
         "objective_leash": 2.5,
         "duct_follow_chance": 0,
         "hole_follow_chance": 0.2, "town_dive_chance": 0.3, "fight_back": 0.12, "shaken_seconds": 1.5, "hesitate_seconds": [3.0, 5.5], "overshoot": 0.05, "weave": 0.4, "misjudge": 0.5,
-        "objective_preposition": false,
+        "objective_preposition": 0,
         "objective_orbit": 0.85,
         "eraser_notice": 0.15, "eraser_break": 0.35, "eraser_break_late_seconds": [0.4, 0.9],
-        "pull": 0.55, "read_attacker": 0.2, "lag_pursuit": false, "yo_yo": false,
+        "pull": 0.55, "read_attacker": 0.2, "lag_pursuit": 0, "yo_yo": 0,
         "evade_moves": {"break_turn": 4, "snake": 2, "barrel_roll": 1},
         "reverse_moves": {"flat_reverse": 4, "wingover": 1}
       },
@@ -623,7 +630,7 @@
         "steal_bonus": 200,
         "switch_judgment": 0.45,
         "evade_cooldown_seconds": 3.5,
-        "evade_boost": false,
+        "evade_boost": 0,
         "reaction_seconds": [0.35, 0.65],
         "aim_error_deg": [5.5, 9.5],
         "hand_delay_seconds": [0.075, 0.15],
@@ -636,10 +643,10 @@
         "objective_leash": 1.6,
         "duct_follow_chance": 0,
         "hole_follow_chance": 0.45, "town_dive_chance": 0.5, "fight_back": 0.22, "shaken_seconds": 1.5, "hesitate_seconds": [1.5, 3.0], "overshoot": 0.2, "weave": 0.6, "misjudge": 0.35,
-        "objective_preposition": false,
+        "objective_preposition": 0,
         "objective_orbit": 0.6,
         "eraser_notice": 0.3, "eraser_break": 0.55, "eraser_break_late_seconds": [0.2, 0.5],
-        "pull": 0.8, "read_attacker": 0.6, "lag_pursuit": true, "yo_yo": false,
+        "pull": 0.8, "read_attacker": 0.6, "lag_pursuit": 1, "yo_yo": 0,
         "evade_moves": {"break_turn": 3, "snake": 2, "barrel_roll": 2, "split_s": 1},
         "reverse_moves": {"flat_reverse": 2, "wingover": 2, "split_s": 1}
       },
@@ -652,7 +659,7 @@
         "steal_bonus": 350,
         "switch_judgment": 0.8,
         "evade_cooldown_seconds": 2.5,
-        "evade_boost": true,
+        "evade_boost": 1,
         "reaction_seconds": [
           0.22,
           0.45
@@ -668,10 +675,10 @@
         "objective_leash": 1.25,
         "duct_follow_chance": 0.6,
         "hole_follow_chance": 0.7, "town_dive_chance": 0.7, "fight_back": 0.9, "shaken_seconds": 2.8, "hesitate_seconds": [0.1, 0.3], "overshoot": 0.65, "weave": 0.75, "misjudge": 0.2,
-        "objective_preposition": true,
+        "objective_preposition": 1,
         "objective_orbit": 0.45,
         "eraser_notice": 0.45, "eraser_break": 0.75, "eraser_break_late_seconds": [0.05, 0.3],
-        "pull": 1.05, "read_attacker": 0.95, "lag_pursuit": true, "yo_yo": true,
+        "pull": 1.05, "read_attacker": 0.95, "lag_pursuit": 1, "yo_yo": 1,
         "evade_moves": {"break_turn": 2, "snake": 2, "barrel_roll": 2, "split_s": 2, "wingover": 1},
         "reverse_moves": {"wingover": 2, "split_s": 2, "flat_reverse": 1}
       },
@@ -684,7 +691,7 @@
         "steal_bonus": 500,
         "switch_judgment": 0.97,
         "evade_cooldown_seconds": 2.0,
-        "evade_boost": true,
+        "evade_boost": 1,
         "reaction_seconds": [
           0.15,
           0.25
@@ -703,13 +710,13 @@
         "objective_leash": 1.25,
         "duct_follow_chance": 0.9,
         "hole_follow_chance": 0.9, "town_dive_chance": 0.8, "fight_back": 1.0, "shaken_seconds": 1.6, "hesitate_seconds": [0.0, 0.0], "overshoot": 1.0, "weave": 1.0, "misjudge": 0.1,
-        "objective_preposition": true,
+        "objective_preposition": 1,
         "objective_orbit": 0.45,
         "eraser_notice": 0.6, "eraser_break": 0.85, "eraser_break_late_seconds": [
           0.03,
           0.2
         ],
-        "pull": 1.1, "read_attacker": 1.0, "lag_pursuit": true, "yo_yo": true,
+        "pull": 1.1, "read_attacker": 1.0, "lag_pursuit": 1, "yo_yo": 1,
         "evade_moves": {"break_turn": 2, "snake": 2, "barrel_roll": 2, "split_s": 2, "wingover": 1},
         "reverse_moves": {"wingover": 2, "split_s": 2, "flat_reverse": 1}
       }

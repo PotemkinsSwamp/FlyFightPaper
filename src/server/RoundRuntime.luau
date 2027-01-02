@@ -152,9 +152,9 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
   elseif action=="devStraight" and testing and player:GetAttribute("Dev")==true then Root:SetAttribute("DevStraight",not Root:GetAttribute("DevStraight") or nil) -- (BotService:steer)
   elseif action=="devRamBot" and testing and player:GetAttribute("Dev")==true then self:devRamBot(player,value)
   elseif action=="devPilotLevel" and testing and player:GetAttribute("Dev")==true then
-   -- Studio: play at bot level 1, 2.5 or 4, then the saved one again (pilotRating). The bots are dealt again at once.
+   -- Studio: play at bot level 1, 2.5, 4 or 5, then the saved one again (pilotRating). The bots are dealt again at once.
    local now=player:GetAttribute("DevPilotLevel")
-   player:SetAttribute("DevPilotLevel",now==nil and 1 or now==1 and 2.5 or now==2.5 and 4 or nil)
+   player:SetAttribute("DevPilotLevel",now==nil and 1 or now==1 and 2.5 or now==2.5 and 4 or now==4 and 5 or nil)
    local profile=self.profiles:view(player);if profile then self:pilotRating(player,profile) end
    self:dealBotsAgain()
   elseif action=="devCardboard" and testing and player:GetAttribute("Dev")==true then -- (BotService.deal)
@@ -596,7 +596,7 @@ function Runtime:bind(p)
  -- easier for says nothing about their skill: it leaves the pilot rating alone (queueSettlement).
  self:countTakedowns(p)
  if Beginner.row(p) then self.engine.round.participants[p.id].eased=true end
- self.engine:setRating(p.id,p.kind=="bot" and Rating.tierRating(p.tier) or prior and self:pilotRating(p.player,prior))
+ self.engine:setRating(p.id,p.kind=="bot" and Rating.of(p.skill or table.find(Rating.TIERS,p.tier) or 1) or prior and self:pilotRating(p.player,prior))
  p.model:SetAttribute("Team",p.team or "")
  local text=p.body.PilotName:FindFirstChildOfClass("TextLabel")
  local _,prestige,rank=Ranks.pilot(p);local badge=text:FindFirstChild("RankBadge")
@@ -2035,27 +2035,23 @@ function Runtime:queueSettlement()
    local gone,s=not counts and Players:GetPlayerByUserId(row.userId),self.missionStats and self.missionStats[row.key]
    if gone and s then pcall(Telemetry.gear,gone,r.mode,s.byGear,s) end
    if finisher and profile and profile.statistics then self:firstMinutes(finisher,profile.statistics.matches+6,profile.statistics.matches) end
-   -- The pilot rating (PilotRating): a counted match's folds, deaths and finishing place, each a duel against the other
-   -- plane's rating (participants come in scoreboard order).
+   -- The pilot rating (PilotRating) and the Rank Points: a counted match's folds, deaths and finishing place, each a duel against the
+   -- other plane's rating (participants come in scoreboard order).
    local ratingChange
    local above,below,mine={},{},table.find(r.result.participants,row)
    for i,other in ipairs(r.result.participants) do
-    if mine and other~=row and other.present and other.rating then table.insert(i<mine and above or below,other.rating) end
+    if mine and other~=row and other.present and other.rating then table.insert(i<mine and above or below,{other.rating,person=other.controllerType=="human" or nil}) end
    end
    if finisher and #above+#below>0 then self.aim:finished(finisher,#below/(#above+#below)) end -- (the aim help for their next match)
    if row.completion and row.rating and not row.eased then
     local rated=profile and profile.statistics.rated or Config.bots.rating.settle_matches
-    ratingChange=Rating.matchChange(row.rating,rated,row.foldRatings,row.deathRatings,above,below)
+    ratingChange=Rating.match(row.rating,rated,row.rankFolds,row.rankDeaths,above,below)
    end
    -- Rank Points: a counted match's change; beginner matches give none, the last of them gives the first rank.
    local rankChange,rankFirst
    if row.completion and profile and profile.statistics then
     if Beginner.graduated(profile) then
-     local ranked={{},{}}
-     for i,other in ipairs(r.result.participants) do
-      if mine and other~=row and other.present and other.rating then table.insert(ranked[i<mine and 1 or 2],{other.rating,person=other.controllerType=="human" or nil}) end
-     end
-     rankChange=RankPoints.match((RankPoints.of(profile.rank)),profile.statistics.rated,row.rankFolds,row.rankDeaths,ranked[1],ranked[2])
+     rankChange=RankPoints.match((RankPoints.of(profile.rank)),profile.statistics.rated,row.rankFolds,row.rankDeaths,above,below)
     else
      local st=profile.statistics
      local after={matches=st.matches+1,eliminations=st.eliminations+row.kills}

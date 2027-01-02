@@ -69,7 +69,7 @@ local function validate(input)
 	end
 	if input.config.world.maximum_actors ~= Rules.MAX_ACTORS then return nil, "unsupported_roster_config" end
 	-- The room's average bot level (PilotRating) and whether a beginner is in it; a room with nobody yet plans at 1.
-	if input.roomLevel ~= nil and (type(input.roomLevel) ~= "number" or not (input.roomLevel >= 1 and input.roomLevel <= 4)) then
+	if input.roomLevel ~= nil and (type(input.roomLevel) ~= "number" or not (input.roomLevel >= 0 and input.roomLevel <= Rating.TOP)) then
 		return nil, "invalid_room_level"
 	end
 	if input.beginners ~= nil and type(input.beginners) ~= "boolean" then return nil, "invalid_beginners" end
@@ -171,10 +171,10 @@ local function teamForHuman(input, counts, userKey)
 	return hash(input.seed, "human-team:" .. userKey) % 2 == 0 and "team:1" or "team:2"
 end
 
--- Each bot's skill: drawn around the room's level, a little below (Alan 2026-12-08, PilotRating.botTier).
-local function profileFor(input, serial)
+-- Each bot's level: drawn around the room's (Alan 2026-12-08, PilotRating.botLevel).
+local function levelFor(input, serial)
 	local sample = (hash(input.seed, "profile:" .. tostring(serial)) % 100000) / 100000
-	return Rating.botTier(input.roomLevel or 1, sample, input.beginners == true)
+	return Rating.botLevel(input.roomLevel or 1, sample, input.beginners == true)
 end
 
 -- plan(input) returns additions only. Required fields include trusted eligibility/serverClass,
@@ -207,11 +207,11 @@ function Rules.plan(input)
 		local actorKey = "bot-roster:" .. tostring(serial)
 		if checked.actorKeys[actorKey] then return nil, "bot_identity_serial_collision" end
 		local teamId = teamForBot(input, checked.counts, seat)
-		local profile = profileFor(input, serial)
+		local level = levelFor(input, serial)
 		local displayName, avatarPresetId = newIdentity(input, checked.names, serial)
 		if not displayName then return nil, "fictional_name_pool_exhausted" end
 		checked.actorKeys[actorKey] = true
-		table.insert(botAdds, { actorKey = actorKey, identitySerial = serial, profileName = profile,
+		table.insert(botAdds, { actorKey = actorKey, identitySerial = serial, profileName = Rating.tier(level), level = level,
 			displayName = displayName, avatarPresetId = avatarPresetId, teamId = teamId })
 		if teamId then checked.counts[teamId] += 1 end
 		seat += 1

@@ -40,7 +40,7 @@ function Spec.run()
 	end)
 
 	test("BR01 seeded recipes repeat, while independent seeds vary", function()
-		local function at(seed) local row = input("regular", "FFA", { human("h1") }, {}, seed); row.roomLevel = 2; return row end
+		local function at(seed) local row = input("regular", "FFA", { human("h1") }, {}, seed); row.roomLevel = 2.5; return row end
 		local first = result(at(17029))
 		local same = result(at(17029))
 		local changed = result(at(17030))
@@ -60,7 +60,7 @@ function Spec.run()
 		assert(changedRecipe)
 	end)
 
-	test("BR02 bots draw around the room's level, a little below; a beginner keeps veterans and aces out", function()
+	test("BR02 bots draw around the room's level; a beginner keeps veterans and aces out", function()
 		local counts = { rookie = 0, regular = 0, experienced = 0, ace = 0 }
 		for seed = 1, 100 do
 			local fresh = result(input("rookie", "FFA", { human("h1") }, {}, seed))
@@ -72,9 +72,7 @@ function Spec.run()
 			local capped = countProfiles(result(strong).botAdds)
 			assert(capped.regular == 11, "a beginner in the room: no veterans or aces")
 		end
-		-- level 4: a quarter veterans, three quarters aces
-		assert(counts.rookie == 0 and counts.regular == 0)
-		assert(counts.ace >= 750 and counts.ace <= 900, "ace share outside tolerance: " .. counts.ace)
+		assert(counts.ace == 1100)
 	end)
 
 	test("BR03 TDM and CONTROL both balance teams", function()
@@ -99,7 +97,7 @@ function Spec.run()
 	end)
 
 	test("BR04 a bad room level or beginners flag fails closed", function()
-		for _, level in ipairs({ 0, 4.5, 0 / 0, "2" }) do
+		for _, level in ipairs({ -1, 5.5, 0 / 0, "2" }) do
 			local bad = input("regular", "FFA", { human("h") }, {}, 10)
 			bad.roomLevel = level
 			assert(Rules.plan(bad) == nil)

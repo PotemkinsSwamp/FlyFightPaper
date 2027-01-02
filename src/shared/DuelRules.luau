@@ -1,7 +1,9 @@
 -- A duel's rounds (docs/systems/duels.md; Alan 2026-12-29 and 30): first to `wins` rounds, one plane or two a side. A round is over when
 -- one side is all down; nobody comes back within it. Pure: the server's DuelService flies it, the clock comes in from outside.
 -- Phases: REST (at the desk: change plane, Ready) -> FIGHT -> SHOWN (a moment to see how it ended) -> REST ... -> OVER.
-local Config = require(script.Parent.Parent.Generated.Gameplay).duel
+local Gameplay = require(script.Parent.Parent.Generated.Gameplay)
+local Rating = require(script.Parent.PilotRating)
+local Config, Bots, TIERS = Gameplay.duel, Gameplay.bots, Rating.TIERS
 
 local Rules = {}
 Rules.__index = Rules
@@ -151,22 +153,30 @@ function Rules.match(parties, size)
 	return nil
 end
 
--- A bot's flying between two of the four skills: level 1 (rookie) to 4 (ace), 2.5 halfway from regular to veteran. Numbers slide; a yes or
--- no and the lists of moves come from the nearer one.
-local TIERS = { "rookie", "regular", "experienced", "ace" }
+-- A bot's flying at any level of one ladder: 1 rookie, 2 regular, 3 veteran, 4 ace, 2.5 halfway; 0 and 5 are its ends (bots.beyond). Every
+-- skill is a number that slides: how well it aims and turns, how often it does a thing, how much it likes each move (Alan 2027-01-01).
 local function between(a, b, share)
 	if type(a) == "number" then return a + (b - a) * share end
-	if type(a) == "table" and type(a[1]) == "number" then return { between(a[1], b[1], share), between(a[2], b[2], share) } end
-	return share < .5 and a or b
+	local mixed = {}
+	for key, value in a do mixed[key] = between(value, b[key] or 0, share) end
+	for key, value in b do if a[key] == nil then mixed[key] = value * share end end -- (a move only the other one knows)
+	return mixed
 end
-function Rules.skill(profiles, level)
-	level = math.clamp(level, 1, #TIERS)
-	local low = math.min(math.floor(level), #TIERS - 1)
-	local a, b, mixed = profiles[TIERS[low]], profiles[TIERS[low + 1]], {}
-	for key, value in a do mixed[key] = between(value, b[key], level - low) end
+local function rung(profiles, n)
+	local own = profiles[TIERS[math.clamp(n, 1, #TIERS)]]
+	if TIERS[n] then return own end
+	own = table.clone(own)
+	for key, value in Bots.beyond[n < 1 and "lowest" or "highest"] do own[key] = value end
+	return own
+end
+-- alone: in a duel, not among a whole match's bots.
+function Rules.skill(profiles, level, alone)
+	level = math.clamp(level, 0, Rating.TOP)
+	local low = math.min(math.floor(level), Rating.TOP - 1)
+	local mixed = between(rung(profiles, low), rung(profiles, low + 1), level - low)
 	-- A match's veterans have slower hands than its regulars (they were too much for a whole room). Alone against you a better bot is never slower.
-	if level > 2 then mixed.hand_delay_seconds = between(profiles.regular.hand_delay_seconds, profiles.ace.hand_delay_seconds, (level - 2) / 2) end
-	return mixed, TIERS[math.floor(level + .5)]
+	if alone and level > 2 then mixed.hand_delay_seconds = between(profiles.regular.hand_delay_seconds, profiles.ace.hand_delay_seconds, math.min(1, (level - 2) / 2)) end
+	return mixed, Rating.tier(level)
 end
 
 -- How strong the bot in place `i` of `side` starts. levels: each side's people's. People on both sides: the bots beside them are equally strong
@@ -189,7 +199,7 @@ function Rules.adapt(level, start, lead, quiet)
 	if quiet > Config.adapt_quiet_seconds then change -= Config.adapt_quiet_step end
 	local skilled = (math.clamp(start, 1, #TIERS) - 1) / (#TIERS - 1) -- 0 a beginner's bot, 1 an ace's (Alan 2027-01-01: who is new should win, who is good wants a fight)
 	local down, reach = between(Config.adapt_down[1], Config.adapt_down[2], skilled), between(Config.adapt_reach[1], Config.adapt_reach[2], skilled)
-	return math.clamp(level + math.clamp(change, -Config.adapt_step, Config.adapt_step), math.max(1, start - down), math.min(#TIERS, start + reach))
+	return math.clamp(level + math.clamp(change, -Config.adapt_step, Config.adapt_step), math.max(0, start - down), math.min(Rating.TOP, start + reach))
 end
 function Rules:lead(side, mine, theirs)
 	return math.clamp((self.wins[side] - self.wins[3 - side]) / Config.wins * .5 + (mine - theirs) * .5, -1, 1)

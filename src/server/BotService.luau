@@ -202,6 +202,13 @@ local MOVES={
  extend={{t=.7,roll=-12,pull=.55},{t=.8,roll=170,pull=.6},{t=.6,roll=15,pull=.55}}, -- (never ruler-straight: Alan 2027-01-01, "they start running away in a straight line")
  orbit={{t=5,roll=8,pull=.4}},
 }
+-- A habit is a share, 0 to 1: does it fly that way just now? Asked again every few seconds.
+function Service:does(b,habit,now)
+ b.habits=b.habits or {}
+ local roll=b.habits[habit]
+ if not roll or now>=roll.untilAt then roll={yes=b.random:NextNumber()<b.profile[habit],untilAt=now+b.random:NextNumber(4,9)};b.habits[habit]=roll end
+ return roll.yes
+end
 function Service:pickMove(b,weights,position)
  local names={};for name in pairs(weights) do table.insert(names,name) end;table.sort(names)
  local top=self.flight.boundsSize.Y
@@ -289,7 +296,8 @@ end
 function Service:redeal(p)
  if p.foeOf or p.drill or p.pal or p.duel or self.mixed[p.id] or (Run:IsStudio() and workspace:GetAttribute("DevBotTier")) then return end
  local room,beginners=self:room()
- local tier=Rating.botTier(room,math.random(),beginners)
+ p.skill=Rating.botLevel(room,math.random(),beginners)
+ local tier=Rating.tier(p.skill)
  if tier~=p.tier then
   p.tier=tier;p.loadout,p.loadoutName=Service.deal(tier,math.random(1,1000))
   local seed=tonumber(p.id:match("%d+$")) or #p.id
@@ -347,7 +355,7 @@ function Service:fill()
   -- differ in the guns alone (tools/weapon_test.py).
   local test=dev and workspace:GetAttribute("DevBotBuilds")
   if test then test=game:GetService("HttpService"):JSONDecode(test);test=test[self.serial%#test+1];loadout,build=test.loadout,test.name end
-  local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,loadout=loadout,loadoutName=build,tally=true,plain=cardboard()})
+  local p=self.flight:add(nil,{id=row.actorKey,name=row.displayName,tier=tier,skill=not dev and row.level or nil,loadout=loadout,loadoutName=build,tally=true,plain=cardboard()})
   if not p then break end
   count+=1
  end
@@ -372,11 +380,11 @@ function Service:areaAir(area)
  local up={};for _,fan in area.fans do if fan.upward then table.insert(up,fan) end end
  return {routes=routes,updrafts=up,boundsCF=area.boundsCF,boundsSize=area.boundsSize,small=true}
 end
--- A duel's bot flies between two of the four skills (DuelRules.skill), changed as the duel goes on.
+-- A duel's bot changes its level as the duel goes on (DuelRules.adapt).
 function Service:setSkill(p,level)
- p.duelLevel=level
+ p.skill=level
  local b=self.brains[p.id];if not b then return end
- local profile,tier=Duels.skill(Config.bots.profiles,level)
+ local profile,tier=Duels.skill(Config.bots.profiles,level,true)
  b.profile,b.tier=profile,tier
  local function middle(pair) return (pair[1]+pair[2])/2 end
  b.reaction,b.error,b.lag=middle(profile.reaction_seconds),math.rad(middle(profile.aim_error_deg)),middle(profile.hand_delay_seconds)
@@ -386,7 +394,7 @@ function Service:reset(p)
  local random=Random.new(1709+p.seat*37+self.serial*101)
  local k=self.mixed[p.id]
  local tier=p.tier
- local profile=p.duelLevel and Duels.skill(Config.bots.profiles,p.duelLevel) or Config.bots.profiles[tier]
+ local profile=p.skill and Duels.skill(Config.bots.profiles,p.skill,p.duel~=nil) or Config.bots.profiles[tier]
  self.brains[p.id]={mode="launch",nextDecision=0,launchAt=workspace:GetServerTimeNow()+1+p.seat*.22,
   reaction=random:NextNumber(profile.reaction_seconds[1],profile.reaction_seconds[2]),error=math.rad(random:NextNumber(profile.aim_error_deg[1],profile.aim_error_deg[2])),
   seed=p.seat*2.37,random=random,route={},routeAt=0,avoidAt=0,lastCheck=workspace:GetServerTimeNow(),lastPosition=p.body.Position,
@@ -456,7 +464,7 @@ function Service:objectiveZone(b,now)
  end
  if not b.onObjective then return nil end
  -- Match deadlines use the round's own clock (it waits during a lesson), unlike the bot's other server-time decisions.
- if b.profile.objective_preposition and moveAt-self.match:_clock()<=Config.rounds.control_warning_seconds then zone=Config.rounds.control_zones[nextIndex] end
+ if self:does(b,"objective_preposition",now) and moveAt-self.match:_clock()<=Config.rounds.control_warning_seconds then zone=Config.rounds.control_zones[nextIndex] end
  return zone
 end
 -- The ducts are for players (Alan 2026-11-08): a bot never takes them on its own, it only follows a plane it was
@@ -939,9 +947,9 @@ function Service:steer(p,b,dt,now)
   if b.lagging then
    -- Target well off the nose. Good pilots aim at its tail (lag pursuit) and turn with it, which is what
    -- makes two planes circle; rookies point straight at it and overshoot.
-   goal=b.profile.lag_pursuit and spot-drift*.4 or spot
+   goal=self:does(b,"lag_pursuit",now) and spot-drift*.4 or spot
    -- High yo-yo: closing too fast to make the turn, climb out of the circle and drop back onto the tail.
-   if b.profile.yo_yo and (p.body.AssemblyLinearVelocity-drift):Dot(delta.Unit)>40 then goal+=Vector3.yAxis*delta.Magnitude*.6 end
+   if self:does(b,"yo_yo",now) and (p.body.AssemblyLinearVelocity-drift):Dot(delta.Unit)>40 then goal+=Vector3.yAxis*delta.Magnitude*.6 end
   end
  end
  if b.mode=="ram" and lead then goal=spot+drift*.3 end
@@ -1082,7 +1090,7 @@ function Service:steer(p,b,dt,now)
  local bleed=FlightRules.turnSpeedFactor(b.heading,desired,dt,turn)
  b.heading=desired
  -- A Popper dart boosts in while far off and boosts out after its blast (trickStep), at any skill.
- p.boostHeld=(b.mode=="evade" or b.mode=="extend") and (b.profile.evade_boost or now<(b.dartOutUntil or 0))
+ p.boostHeld=(b.mode=="evade" or b.mode=="extend") and (self:does(b,"evade_boost",now) or now<(b.dartOutUntil or 0))
   or b.trick=="dart" and gap~=nil and gap.Magnitude>250 and (b.brakeAt or 0)>0
   or b.film=="runner" and b.mode=="run" or b.film=="pilot" and b.onLine==true and gap~=nil and gap.Magnitude>FILM.gap
  -- A Pal flies at `pal.speed` times its plane's own speed, not a bot's slower share (RoundRuntime:lesson), and

@@ -16,6 +16,17 @@ dodge it cruised on for two to five. Real matches agreed: once hit, the best bot
   kind of plane holds to the point. And a bot that likes ramming goes for it now and then, not every time a plane looks hurt (`wantsRam`).
 - **Against a beginner nothing of this is new** except that bots swing a little: `BeginnerRules` keeps its one dodge and then flying on.
 
+**They follow each player ([decision](../decisions/2027-01-01-bots-follow-each-player.md); built, not published).** A bot is a list of skills with a number each, on one ladder from 0 to 5 (1 rookie, 2 regular, 3 veteran, 4 ace; the
+two ends are `bots.beyond`). Everything slides between, moves and habits too (`DuelRules.skill`, `BotService:does`). After each match and duel your fights with bots move your hidden rating until you win the share in `bots.rating.wins`
+(`PilotRating.botChange`: 48 points a fight for a new player, easing to 24; 200 points a level, 150 at most a match). Walls and places move nothing. Offline, the same stand-in against rising levels:
+| stand-in | fights won |
+|---|---|
+| a weak new player | level 0: 71% of 132, level 1: 56% of 144 |
+| a new player | level 0: 76% of 148, level 1: 68% of 143 |
+| a regular one | 1.5: 69% of 200, 2: 58% of 300, 2.5: 43% of 300 |
+| a good one | 2.5: 72% of 300, 3: 50% of 400, 3.5: 38% of 300 |
+| the best | 4: 45% of 600, 4.5: 41% of 400, 5: 37% of 600 (a duel, starting at 4: 43% of 150) |
+
 **How hard they are ([decision](../decisions/2027-01-01-bots-on-a-curve.md)).** Fights won by a player against a bot of their own level, of the fights that ended:
 
 | The player | live before (real people, 600 matches) | first try that evening | now | duels won now |
@@ -99,13 +110,13 @@ town crashes about 1.3 a match (most bot-match "crashes" are rams, the rammer qu
 before/after video (2026-11-25). Dev menu > Bots: **Bots in the match** (Studio, 2026-12-16): all, 1, 2, 3, 5 or none, at once and in every match after;
 **High-level bots** fills the lobby with Regulars, Veterans and Aces; **ace bots** (Old, Studio) every bot a veteran or an ace.
 **Skill follows the players** (2026-12-08, [decision](../decisions/2026-12-08-bots-at-players-skill.md),
-`PilotRating`): every player has a hidden pilot rating from every fold, death and finishing place, each scored against
-the other plane's rating. Every account starts at 1000 (since 2026-12-14: old saves' first guess from lifetime folds
+`PilotRating`): every player has a hidden pilot rating from every fold and death, scored against
+the other plane's rating (and the finishing place, against people only). Every account starts at 1000 (since 2026-12-14: old saves' first guess from lifetime folds
 per death made a record against rookies an ace's; saves no match had moved went back to 1000, schema 22, built and
 waiting for the tests, a place save and Alan's publish). The server keeps the room's average bot level (`BotService:room`, from the `PilotRating`
-attribute RoundRuntime puts on each Player); each bot draws its tier a little below it as it takes a seat and again
+attribute RoundRuntime puts on each Player); each bot draws its level around it (half a level up or down) as it takes a seat and again
 each time it comes back after a fold (`BotService:redeal`, with that tier's builds). A room with a beginner gets no
-veterans or aces; Aces play in real rooms. Dev > Bots > **Your bot level** (Studio) plays at level 1, 2.5 or 4 and
+veterans or aces; Aces play in real rooms. Dev > Bots > **Your bot level** (Studio) plays at level 1, 2.5, 4 or 5 and
 shows the room's mix. Replaces the fixed 85/15 mixes and the one-veteran cap below.
 Bots fly at their plane's full top speed, like a player ([decision](../decisions/2026-11-07-bots-fly-full-speed.md)); skill
 changes how hard they turn and pitch (`turn_factor`) and how they brake.
@@ -219,7 +230,7 @@ invulnerable debug bots or target-board practice.
 | `src/shared/BotTactics.luau` | Each build's trick, where a bot brakes or holds off, when it steals a damaged plane |
 | `src/shared/BotRosterRules.luau` | How many bots, which skill, and which cast name each takes |
 | `src/shared/BeginnerRules.luau` | Beginner rooms: when a player is done with them, and how bots meet each player there. Test: `tests/unit/Beginner.spec.luau` |
-| `src/shared/PilotRating.luau` | The pilot rating: each counted match's change, rating to bot level, a bot's tier from the room's level. Test: `tests/unit/PilotRating.spec.luau` |
+| `src/shared/PilotRating.luau` | The pilot rating: each counted match's change, rating to bot level, a bot's level from the room's, the share of fights each level should win. Test: `tests/unit/PilotRating.spec.luau` |
 | `src/server/AvatarService.luau` | Seated avatars at desks, in `workspace.DeskKids`, never inside the room's model (none for lesson planes: Pals and practice targets, Alan 2026-10-22), bot looks (`Service.look`) |
 | `src/shared/AvatarLook.luau` | Takes the body's 3D clothing (jackets, sweaters, shirts, pants, shorts, skirts) off every avatar our game builds, players and bots, so emotes can be seen; hair, shoes, hats and the body stay ([decision](../decisions/2026-11-25-3d-clothing-comes-off.md)). Test: `tests/unit/AvatarLook.spec.luau` |
 | `src/server/Matchmaking.luau, src/server/MatchmakingAdapter.luau` | Players' (public) or beginner's (reserved) rooms, transfers |

@@ -47,11 +47,7 @@ end
 -- A counted match. Lists of { strength, person = true or nil }, as PilotRating.matchChange takes them.
 function Points.match(points, rated, folds, deaths, above, below)
 	local function only(person)
-		local out = {}
-		for i, list in { folds, deaths, above, below } do
-			out[i] = {}
-			for _, one in list do if (one.person == true) == person then table.insert(out[i], one[1]) end end
-		end
+		local out = Rating.only(person, { folds, deaths, above, below })
 		return Rating.matchChange(Start + points, rated, out[1], out[2], out[3], out[4])
 	end
 	return Points.change(points, only(true), only(false))

@@ -11,7 +11,6 @@ local Form = require(Root.Shared.PilotForm)
 local Counter = require(Root.Shared.CounterPlane)
 local Beginner = require(Root.Shared.BeginnerRules)
 local Config = require(Root.Generated.Gameplay).duel
-local Ratings = require(Root.Generated.Gameplay).bots.rating
 local Maps = require(Root.Shared.SmallMaps)
 local Telemetry = require(script.Parent.Telemetry)
 local Service = {}
@@ -69,12 +68,13 @@ function Service:board(duel)
 	duel.rules, duel.empty, duel.fights = Rules.new(duel.sides, workspace:GetServerTimeNow()), {}, {}
 	duel.tally, duel.toldAt, duel.touched = {}, 0, {} -- the duel's own scoreboard: [id] = { folds, crashes, damage, paid (damage that pays), clean }; what each plane took this round
 	duel.met = { {}, {} } -- the people of each side and how strong they came, also once they have left
+	duel.fought = {} -- [player] = { folds, deaths }: the levels of the bots they took down and were taken down by, for their rating
 	duel.form, duel.flown, duel.from, duel.lost = {}, {}, {}, nil -- each player's last ten matches; this duel's row for them
 	for side, list in duel.seats do
 		for _, who in list do if who ~= "bot" then
 			local profile = rounds.profiles:view(who)
 			local last = profile and type(profile.extensions) == "table" and profile.extensions.form or nil
-			duel.form[who] = { level = Form.level(last, who:GetAttribute("PilotRating") or 0), crashy = Form.crashy(last) }
+			duel.form[who] = { level = Form.level(last, who:GetAttribute("PilotRating") or 0, profile and profile.statistics and profile.statistics.rated), crashy = Form.crashy(last) }
 			table.insert(duel.met[side], { id = who.UserId, strength = RankPoints.strength((RankPoints.of(profile and profile.rank)), who:GetAttribute("PilotRating")) })
 		end end
 	end
@@ -116,7 +116,7 @@ function Service:bot(duel, id, side, i, level)
 	local loadout, name = self.bots.deal(tier, math.random(1, 1000))
 	duel.bots[id] = { start = start, level = start, quietSince = workspace:GetServerTimeNow(), nextAt = 0 }
 	local p = self.flight:add(nil, { id = id, name = "Bot", tier = tier, loadout = loadout, loadoutName = name, area = duel.area, seat = self:seat(duel, side, i), duel = duel })
-	p.duelLevel = start
+	p.skill = start
 	self:place(duel, p, side, i)
 	local levels, crashy = self:levels(duel), false
 	if #levels[side] == 0 then
@@ -296,7 +296,16 @@ end
 function Service:down(p, killer)
 	if not (p.duel and p.duel.rules) then return end
 	self:note(p.duel, p.id, "crashes", 1)
-	if killer and killer ~= p.id then self:note(p.duel, killer, "folds", 1) end
+	if killer and killer ~= p.id then
+		self:note(p.duel, killer, "folds", 1)
+		local other = p.duel.pilots[killer]
+		local player, bot = p.player or other and other.player, p.duel.bots[p.id] or p.duel.bots[killer]
+		if player and bot and other.side ~= p.side and p.duel.rules.phase == "FIGHT" then
+			local fought = p.duel.fought[player] or { {}, {} }
+			p.duel.fought[player] = fought
+			table.insert(fought[p.player and 2 or 1], Rating.of(bot.level))
+		end
+	end
 	p.duel.rules:down(p.id)
 	local from = p.player and p.duel.from[p.player]
 	if from then from.downAt = from.downAt or workspace:GetServerTimeNow() end
@@ -317,6 +326,7 @@ function Service:finish(duel, now)
 		duel.earned[player] = { paper = paper, parts = counts and parts or nil, times = 1 }
 		if counts then self:rank(player, duel, side, side == duel.rules.winner, id) end
 		local row = duel.flown and duel.flown[player]
+		self:learn(player, duel, id)
 		if row then self.rounds:reward(player.UserId, id .. ":form", { kind = "statistics", deltas = {}, form = row }) end
 		if paper > 0 then
 			self.rounds:reward(player.UserId, id, { kind = "finalBonus", finalPaper = paper, finalXP = 0 }, nil, function(input)
@@ -328,6 +338,16 @@ function Service:finish(duel, now)
 		pcall(Telemetry.event, player, "Duel", 1, side == duel.rules.winner and "Step - won" or "Step - lost", "With - " .. self:against(duel, side), "Size - " .. duel.size)
 	end
 end
+-- The rounds against bots move the player's rating, like a match's fights, so the next bot fits them better (PilotRating.botChange).
+function Service:learn(player, duel, id)
+	local fought, profile = duel.fought and duel.fought[player], self.rounds.profiles:view(player)
+	if not fought or duel.test or not profile or not profile.statistics or not Beginner.graduated(profile) then return end
+	local change = Rating.botChange(profile.statistics.rating, profile.statistics.rated, fought[1], fought[2])
+	self.rounds:reward(player.UserId, id .. ":rating", { kind = "statistics", deltas = {}, rating = change }, nil, function()
+		local now = self.rounds.profiles:view(player)
+		if now and player.Parent then self.rounds:pilotRating(player, now) end
+	end)
+end
 -- The duel in the save: a win for the chalkboard's Duels column, and the Rank Points it moves (beginners have none yet).
 function Service:rank(player, duel, side, won, id)
 	local profile, change = self.rounds.profiles:view(player), nil
@@ -335,7 +355,7 @@ function Service:rank(player, duel, side, won, id)
 		local foes, person = {}, false
 		for _, who in duel.met[3 - side] do table.insert(foes, who.strength);person = true end
 		for pilot, bot in duel.bots do
-			if duel.pilots[pilot] and duel.pilots[pilot].side ~= side then table.insert(foes, Ratings.start + (bot.level - 1) * Ratings.points_per_level) end
+			if duel.pilots[pilot] and duel.pilots[pilot].side ~= side then table.insert(foes, Rating.of(bot.level)) end
 		end
 		change = RankPoints.duel((RankPoints.of(profile.rank)), foes, won, duel.size, person)
 	end

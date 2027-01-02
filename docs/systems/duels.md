@@ -18,7 +18,7 @@ store; real moves between servers can only be tried online).
 2027-01-01, later: Alan played that ending, liked the card and the climb, and [asked for more](../decisions/2027-01-01-the-duel-ending-hits.md). Rebuilt, **not yet seen in a real Play**: all 16 emotes
 were looked at in stills in Studio's editor, over the four maps, each of the eight winner's emotes alone and with a runner-up; the card's slap and the emote strip in the hidden PC copy at PC, iPad and
 phone size, its arrows pressed. Its sounds have been heard by nobody, and a change of emote has not been saved by a real server from there.
-The bot starts from your last ten matches, changes its plane after a round it lost (seen in Play 2027-01-01), and stays higher against somebody
+The bot starts at your level, changes its plane after a round it lost (seen in Play 2027-01-01), and stays higher against somebody
 who crashes a lot (not yet tried in Play).
 2027-01-01, the big test, 1 v 1 on a phone's screen from the menu to the end card, and 2 v 2 on a PC's: a duel puts away whatever was open (the
 Crash Course's offer lay over it, and the Hangar stayed open while your plane flew off), and no desk tip lies under its board.
@@ -44,10 +44,10 @@ Measured with bots alone, five minutes on all four maps: 26 planes down, 24 by f
 - **The end card** shows your Rank Points moving: your badge, the bar to the next one, and the change. Beginners have no points yet, so no bar.
 - **Where it is flown:** from the menu everybody looking is searched in every server. In one server with you, and at most 4 duelling there and at most half its places taken by people: beside the
   match. Else everybody moves to a server of its own (15 to 28 seconds), which waits 40 seconds for the last one, then bots take the empty places.
-- **The bot never gets more health, speed or damage.** It flies between two of the four [bot skills](bots.md), starts at its player's level and
+- **The bot never gets more health, speed or damage.** It flies at any level of the [bots' ladder](bots.md), starts at its player's level and
   follows who is ahead every few seconds: for a beginner hardly up at all (0.1) and no lower than a rookie, for the best up to the top and hardly down (0.2), sliding between (`adapt_reach`,
   `adapt_down`; [decision](../decisions/2027-01-01-bots-on-a-curve.md)). Before, every bot could climb 1.2 levels, and a beginner who won a round met a better one.
-- **Its start** is your last ten matches and duels (`PilotForm`; fewer than three: your pilot rating still has a say). A bot with nobody
+- **Its start** is your pilot rating once ten matches have moved it; before that your last ten matches and duels have a say (`PilotForm`). Rounds won and lost by shooting or ramming against a bot move the rating at the duel's end (`learn`). A bot with nobody
   beside it, two a side, takes the average of the people it meets. Saved in the profile as `extensions.form`: a match flown to its end and a
   finished duel add one row (seconds flown, damage, takedowns, times down, crashes, shots, hits); under a minute flown is not kept.
   Crashes are every collision, rams too.

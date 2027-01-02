@@ -11,13 +11,21 @@ function Rating.expected(mine, theirs)
 	return 1 / (1 + 10 ^ ((theirs - mine) / Config.scale))
 end
 
-function Rating.tierRating(tier)
-	return Config.tier_ratings[tier] or Config.start
-end
-
--- Bot level 1 (rookie) to 4 (ace), in between for ratings in between.
+-- Bot level: 1 (rookie) to 4 (ace), in between for ratings in between, and the two ends of the ladder: 0 and 5.
+Rating.TOP = 5
 function Rating.level(rating)
-	return math.clamp(1 + (rating - Config.start) / Config.points_per_level, 1, #Rating.TIERS)
+	return math.clamp(1 + (rating - Config.start) / Config.points_per_level, 0, Rating.TOP)
+end
+-- A bot's rating from its level, and the name (builds, badge, looks) that fits it best.
+function Rating.of(level) return Config.start + (level - 1) * Config.points_per_level end
+function Rating.tier(level) return Rating.TIERS[math.clamp(math.floor(level + .5), 1, #Rating.TIERS)] end
+
+-- The share of its fights a player of this level should win against a bot of the same level (Alan 2027-01-01: new ones mostly win, the best
+-- get a fight).
+function Rating.wanted(level)
+	local low = math.min(math.floor(level), Rating.TOP - 1)
+	local a, b = Config.wins[low + 1], Config.wins[low + 2]
+	return a + (b - a) * (level - low)
 end
 
 -- One counted match's change, rounded to a whole number. `folds` and `deaths` are the other planes' ratings (a crash is
@@ -35,13 +43,37 @@ function Rating.matchChange(rating, rated, folds, deaths, above, below)
 	return math.round(change)
 end
 
--- A bot's skill as it takes a seat: the room's average bot level minus below_average, plus or minus spread
--- (`sample` 0 to 1), rounded to a tier. `beginners`: someone in the room is not out of beginner rooms yet, so no
--- veterans or aces.
-function Rating.botTier(roomLevel, sample, beginners)
-	local level = roomLevel - Config.below_average + (sample * 2 - 1) * Config.spread
-	local top = beginners and 2 or #Rating.TIERS
-	return Rating.TIERS[math.clamp(math.round(level), 1, top)]
+-- The same for fights with bots: the rating rests where the player wins the wanted share against bots of their own level. Winning more means
+-- better bots in the next match, winning less easier ones.
+function Rating.botChange(rating, rated, folds, deaths)
+	local wanted = Rating.wanted(Rating.level(rating))
+	local mine = rating + Config.scale * math.log10(wanted / (1 - wanted))
+	local k = Config.bot_k_new + (Config.bot_k_settled - Config.bot_k_new) * math.clamp(rated / Config.settle_matches, 0, 1)
+	local change = 0
+	for _, bot in folds do change += k * (1 - Rating.expected(mine, bot)) end
+	for _, bot in deaths do change -= k * Rating.expected(mine, bot) end
+	return math.round(math.clamp(change, -Config.most_a_match, Config.most_a_match))
+end
+
+-- Lists of { rating, person = true or nil }: the ratings of the people in them, or of the bots.
+function Rating.only(person, lists)
+	local out = {}
+	for i, list in lists do
+		out[i] = {}
+		for _, one in list do if (one.person == true) == person then table.insert(out[i], one[1]) end end
+	end
+	return out
+end
+-- A whole match. The finishing place counts against people only: a wall costs places, and is nobody's win.
+function Rating.match(rating, rated, folds, deaths, above, below)
+	local people, bots = Rating.only(true, { folds, deaths, above, below }), Rating.only(false, { folds, deaths })
+	return Rating.matchChange(rating, rated, people[1], people[2], people[3], people[4]) + Rating.botChange(rating, rated, bots[1], bots[2])
+end
+
+-- A bot's level as it takes a seat: the room's average, plus or minus spread (`sample` 0 to 1). `beginners`: someone in the room is not out of
+-- beginner rooms yet, so nothing over a regular.
+function Rating.botLevel(roomLevel, sample, beginners)
+	return math.clamp(roomLevel + (sample * 2 - 1) * Config.spread, 0, beginners and 2 or Rating.TOP)
 end
 
 return Rating

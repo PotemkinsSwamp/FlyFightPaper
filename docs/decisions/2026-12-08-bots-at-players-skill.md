@@ -2,7 +2,8 @@
 
 **Decided:** 2026-12-08 (Alan)  
 **Status:** built 2026-12-08 (Studio; Alan's check with Dev > Bots > Your bot level is next). The tier ratings are
-first guesses until bot matches measure them.
+first guesses until bot matches measure them. **Changed 2027-01-01** ([the bots follow each player](2027-01-01-bots-follow-each-player.md)): levels 0 to 5, bots at
+the room's level instead of a little below, a wanted share of wins, and places count against people only.
 
 ## Decision
 - **Every player has a pilot rating** (`statistics.rating`, saved; `statistics.rated` counts the matches it came

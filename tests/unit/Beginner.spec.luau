@@ -132,7 +132,7 @@ function Spec.run()
  test("a match made easier leaves the pilot rating alone; it still counts for everything else",function()
   local rows,sent={},{}
   for i=1,2 do rows[i]={controllerType="human",completion=true,userId=i,key=tostring(i),actorId=tostring(i),present=true,kills=6,assists=0,deaths=0,rating=1000,
-   foldRatings={1000,1000},deathRatings={},eased=i==1 or nil,damage=0,contribution=0,activeSeconds=125,targetPoints=0,zoneEvents=0,bestStreak=0,finalPaper=0,finalXP=0} end
+   rankFolds={{1000},{1000}},rankDeaths={},eased=i==1 or nil,damage=0,contribution=0,activeSeconds=125,targetPoints=0,zoneEvents=0,bestStreak=0,finalPaper=0,finalXP=0} end
   local runtime=setmetatable({engine={round={id="test",mode="FFA",result={participants=rows}}},settledRows={},finalRewards={},earnedTotals={}},Runtime)
   function runtime:reward(userId,_,input) if input.kind=="statistics" then sent[userId]=input end end
   runtime:queueSettlement()

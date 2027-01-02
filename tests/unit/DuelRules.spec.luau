@@ -75,12 +75,13 @@ function Spec.run()
 		assert(not d:pulse(26) and d:pulse(27.1) and not d:pulse(29) and d:pulse(27.1 + Config.pulse_every_seconds))
 		d:hit(30);assert(not d:pulse(32) and d:pulse(42.1))
 	end)
-	test("duel: a bot's skill slides between two of the four, and follows the player within its reach", function()
+	test("duel: a bot's skill slides along one ladder, and follows the player within its reach", function()
 		local P = Gameplay.bots.profiles
-		assert(Rules.skill(P, 1).turn_factor == P.rookie.turn_factor and Rules.skill(P, 4).turn_factor == P.ace.turn_factor and Rules.skill(P, 9).turn_factor == P.ace.turn_factor)
+		assert(Rules.skill(P, 1).turn_factor == P.rookie.turn_factor and Rules.skill(P, 4).turn_factor == P.ace.turn_factor and Rules.skill(P, 9).yo_yo == 0 and Rules.skill(P, 0).turn_factor < P.rookie.turn_factor)
 		local half, tier = Rules.skill(P, 2.5)
 		assert(math.abs(half.turn_factor - (P.regular.turn_factor + P.experienced.turn_factor) / 2) < 1e-9 and tier == "experienced")
-		assert(#half.reaction_seconds == 2 and half.reaction_seconds[1] < half.reaction_seconds[2] and half.evade_moves == P.experienced.evade_moves)
+		assert(#half.reaction_seconds == 2 and half.reaction_seconds[1] < half.reaction_seconds[2] and half.yo_yo == .5)
+		for name, weight in P.experienced.evade_moves do assert(math.abs(half.evade_moves[name] - (weight + (P.regular.evade_moves[name] or 0)) / 2) < 1e-9) end
 		local level = 2
 		for _ = 1, 50 do level = Rules.adapt(level, 2, 1, 0) end
 		local reach, down = Config.adapt_reach, Config.adapt_down -- { a beginner's, an ace's }
@@ -91,7 +92,7 @@ function Spec.run()
 		for _ = 1, 50 do level = Rules.adapt(level, 1, 1, 0) end
 		assert(level <= 1.2)
 		local hands = math.huge -- (the better bot is never the slower one)
-		for at = 1, 4, .5 do local now = Rules.skill(P, at).hand_delay_seconds[2];assert(now <= hands);hands = now end
+		for at = 0, 5, .5 do local now = Rules.skill(P, at, true).hand_delay_seconds[2];assert(now <= hands);hands = now end
 		assert(Rules.adapt(2, 2, Config.adapt_lead, 0) == 2)
 	end)
 	test("duel: who meets whom: strangers against each other, friends together, a no is remembered", function()

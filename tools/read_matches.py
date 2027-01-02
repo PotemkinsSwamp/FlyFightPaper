@@ -19,7 +19,8 @@ OUT = ROOT / "match-records"
 STORE = "https://apis.roblox.com/cloud/v2/universes/10771424231/data-stores/MatchRecords/entries"
 FIGHTS, PILOTS = 100, 10  # fewer fights or different people than this prove nothing
 GAP, SURE = 0.05, 3.0  # "look at this": at least 5 points off what skill predicts, and 3 standard errors (dozens of rows are tested at once)
-SCALE = json.loads((ROOT / "config/gameplay.json").read_text(encoding="utf-8"))["bots"]["rating"]["scale"]
+RATING = json.loads((ROOT / "config/gameplay.json").read_text(encoding="utf-8"))["bots"]["rating"]
+SCALE = RATING["scale"]
 
 
 def fetch():
@@ -113,6 +114,25 @@ def duels(matches, bots):
     return table
 
 
+def levels(matches):  # {level 0 to 5: [won, fights, who]}: people against bots of about their own level, outside beginner rooms (made easier)
+    table = defaultdict(lambda: [0, 0, set()])
+    for m in matches:
+        for f in m.get("folds") or [] if m.get("room") != "rookie" else []:
+            if not f.get("b"):
+                continue
+            win, lose = m["pilots"][f["b"] - 1], m["pilots"][f["v"] - 1]
+            one, bot = (lose, win) if win.get("bot") else (win, lose)
+            if one.get("bot") or one.get("test") or bot.get("skill") is None:
+                continue
+            level = min(5, max(0, 1 + ((one.get("rating") or RATING["start"]) - RATING["start"]) / RATING["points_per_level"]))
+            if abs(level - bot["skill"]) <= 0.75:
+                row = table[int(level + 0.5)]
+                row[0] += one is win
+                row[1] += 1
+                row[2].add(one.get("who"))
+    return table
+
+
 def percent(part, whole):
     return f"{100 * part / whole:.0f}%" if whole else "-"
 
@@ -122,6 +142,9 @@ def report(matches, bots):
     print(f"\n{len(matches)} matches, {len(people)} seats flown by people, {len({p.get('who') for p in people})} different visits")
     if not people:
         return
+    print("\nBOTS BY LEVEL: fights people won against bots of about their own level (0 easiest, 5 above the aces)")
+    for level, (won, n, who) in sorted(levels(matches).items()):
+        print(f"  level {level}: {percent(won, n):>4} of {n} fights, {len(who)} people; wanted {RATING['wins'][level]:.0%}{'' if n >= 300 and len(who) >= 30 else '  (too few to change anything: 300 fights, 30 people)'}")
     table = duels(matches, bots)
     print(f"\nTOO STRONG? Fights {'of everyone, bots too' if bots else 'between people'} where only one side had it. 'skill said' = how often these pilots should have won.")
     print(f"  {'':44}{'fights':>7}{'people':>8}{'won':>6}{'skill said':>12}")
@@ -296,6 +319,9 @@ def check():
     robot = rigged(140, 200)
     robot[0]["pilots"][0] |= {"bot": "ace"}
     assert duels(robot, False)[x].n < duels(robot, True)[x].n
+    robot[0]["pilots"][0]["skill"] = 1.2
+    row = levels(robot)[1]
+    assert row[1] > 0 and row[0] <= row[1] and not levels(rigged(140, 200)), "only fights with a bot"
     print("check OK")
 
 

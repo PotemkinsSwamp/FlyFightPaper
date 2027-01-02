@@ -48,7 +48,7 @@ function Blimp.skill(flight, ids)
 		end
 		local rating = p and p.player and p.player:GetAttribute("PilotRating")
 		local level = p and not p.player and table.find(Rating.TIERS, p.tier or "") or type(rating) == "number" and Rating.level(rating) or UNKNOWN
-		total += dps * SHARE * BY_LEVEL[math.round(level)]
+		total += dps * SHARE * BY_LEVEL[math.clamp(math.round(level), 1, #BY_LEVEL)]
 	end
 	return total
 end

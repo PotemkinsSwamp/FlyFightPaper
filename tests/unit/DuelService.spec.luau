@@ -26,6 +26,17 @@ function Spec.run()
 		over({ [a] = 1 }, { { a }, { "bot" } });assert(wins[1] == Config.paid_a_day + 1)
 		over({ [b] = 2 }, { { "bot" }, { b } });assert((wins[2] or 0) == 0 and paid[2] == Config.paid_a_day + 1)
 	end)
+	test("rounds against a bot move the player's rating, a wall moves nothing", function()
+		local sent, save = {}, { statistics = { matches = 9, eliminations = 40, rating = 1000, rated = 30 }, qualification = { count = 3 } }
+		local service = setmetatable({ rounds = { profiles = { view = function() return save end }, reward = function(_, _, id, input) sent[id] = input.rating end } }, Service)
+		local a = { UserId = 1, Parent = true }
+		local duel = { rules = { phase = "FIGHT", down = function() end }, tally = {}, from = {}, fought = {}, bots = { x = { level = 1 } } }
+		local me, bot = { id = "1", player = a, side = 1, duel = duel }, { id = "x", side = 2, duel = duel }
+		duel.pilots = { ["1"] = me, x = bot }
+		service:down(me);service:down(bot);service:learn(a, duel, "none");assert(sent["none:rating"] == nil)
+		service:down(bot, "1");service:down(bot, "1");service:learn(a, duel, "won");assert(sent["won:rating"] == 17) -- 2 x 24 x .35
+		duel.fought = {};service:down(me, "x");service:learn(a, duel, "lost");assert(sent["lost:rating"] == -16) -- 24 x .65
+	end)
 	test("whoever left still counts for the three a day, so two friends can't trade wins by leaving", function()
 		local save = { extensions = {} }
 		local rounds = { profiles = { view = function() return save end }, reward = function() end }

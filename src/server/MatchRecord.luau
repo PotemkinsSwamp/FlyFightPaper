@@ -3,7 +3,7 @@
 -- which mechanics in play, and who got away. RoundRuntime feeds it; nothing here changes the game, and every call there is pcall'd.
 -- It holds no name and no account number: a person is `who`, a throwaway code that lasts one visit to one server.
 -- Short keys (a row is written often):
---   pilots[i]: who | bot (tier), level, matches (played before), ask (a new player whose first desk asked: lesson or play), rating, help (aim help at the end, 1 to 0: AimTuner), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
+--   pilots[i]: who | bot (tier), skill (a bot's, 0 to 5), level, matches (played before), ask (a new player whose first desk asked: lesson or play), rating, help (aim help at the end, 1 to 0: AimTuner), team, place, won, done (a counted match), points, paper (earned, as the report card shows it),
 --     by (points by source), folds, deaths, assists, st (seconds per plane state), quiet (flying, no fight for 15 s),
 --     ms = {frame, cpu, gpu, physics, ours (our drawing scripts bound to the frame), all (and those on RenderStepped, from 2026-12-30)} = {middle, slowest 5%} of a frame on that device,
 --     lands, repairs, pickups, bounces (walls hit and survived in a beginner's room), wallAt (when, the first 20), healed (health that came back in the air, in whole planes), again (quick launches after going down), brake (seconds), device, input, fps, low (worst second), light {off, on (frames a second flying before and after the device was found slow, this visit), long (longest frame after, ms), cpu (ms this device takes over LightMode's sum: a fast PC 0.75)}, ping, left {t, how, state, later (by way of the menu)}, test
@@ -151,7 +151,7 @@ function Record:life(p, about, now)
 	if not me then
 		local person = p.player and visitor(p.player)
 		me = { id = p.id, index = #self.order + 1, builds = {}, from = now, repairedAt = p.repairedAt or 0, pickupUntil = p.pickupUntil or 0,
-			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, wallAt = {}, healed = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, healedAll = p.healedAll or 0, healed = 0, again = p.quickLaunches or 0 }
+			row = { who = person and person.who, bot = not person and (p.tier or "bot") or nil, skill = not person and p.skill and math.floor(p.skill * 10 + .5) / 10 or nil, planes = {}, st = {}, quiet = 0, lands = 0, repairs = 0, pickups = 0, bounces = 0, wallAt = {}, healed = 0, again = 0, brake = 0, refills = 0, pay = {} }, bouncedAt = p.bouncedAt or 0, healedAll = p.healedAll or 0, healed = 0, again = p.quickLaunches or 0 }
 		for key, value in about or {} do me.row[key] = value end
 		me.player = person and p.player
 		table.insert(self.order, me)

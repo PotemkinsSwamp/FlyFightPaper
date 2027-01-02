@@ -14,6 +14,7 @@ Form.NUMBERS = table.freeze({
 	fade = 0.8, -- each older match counts this much of the one after it
 	shortest = 60, -- seconds flown before a match says anything
 	full = 3, -- matches before the form alone decides
+	trust = 10, -- rated matches before the rating alone does (since 2027-01-01 it follows the fights won against bots, which these signs only guess at)
 	crashy = 1, -- crashes a minute
 	weight = { damage = 0.66, takedowns = 0.65, hits = 0.48, crashes = 0.3 },
 	anchors = { -- { a value, its level }, rising levels
@@ -104,11 +105,13 @@ local function totals(list, fade)
 	return sum
 end
 
-function Form.level(list, rating)
-	local rated = Rating.level(rating)
+-- rated: the matches that have moved the rating so far.
+function Form.level(list, rating, rated)
+	local trust = math.min((rated or 0) / N.trust, 1)
+	local own = Rating.level(rating)
 	list = Form.clean(list)
 	local count = #list
-	if count == 0 then return rated end
+	if count == 0 then return own end
 	local sum = totals(list, N.fade)
 	local minutes = math.max(sum.seconds, 1) / 60
 	local signs = {
@@ -120,7 +123,7 @@ function Form.level(list, rating)
 		level += read(N.anchors[sign], signs[sign]) * weight
 		weights += weight
 	end
-	return math.clamp(rated + (level / weights - rated) * math.min(count / N.full, 1), 1, 4)
+	return math.clamp(own + (level / weights - own) * math.min(count / N.full, 1) * (1 - trust), 0, Rating.TOP)
 end
 
 -- A lot of walls: the bot then fights up in the open.
