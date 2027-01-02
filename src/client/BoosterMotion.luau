@@ -29,10 +29,11 @@ local Motion = {}
 local planes = {}
 local folder
 local FAR = CFrame.new(0, 1e5, 0) -- where resting gush balls wait (moving a part is cheaper than hiding it)
-local COLOURS = { soda = Color3.fromRGB(84, 196, 214), foam = Color3.fromRGB(236, 250, 250), air = Color3.new(1, 1, 1) }
+local COLOURS = { soda = Color3.fromRGB(84, 196, 214), foam = Color3.fromRGB(236, 250, 250), air = Color3.new(1, 1, 1),
+	gold = Color3.fromRGB(255, 196, 30), goldFoam = Color3.fromRGB(255, 232, 130) } -- (Gold Rush's golden ram: its bottles and their spray are all gold, Alan 2027-01-02)
 local GUSH = { Spin.gushBalls(1), Spin.gushBalls(2) } -- the left cap's balls and the right cap's
 local PUFFS = Spin.jetPatterns()
-local resting = { soda = {}, foam = {}, air = {} } -- balls not in use
+local resting = { soda = {}, foam = {}, air = {}, gold = {}, goldFoam = {} } -- balls not in use
 
 -- An effect's ball: a plain part drawn as a ball that its mesh stretches (its Scale is the ball's size). Air balls
 -- (the jet's puffs, the wind streaks) are also made see-through.
@@ -135,13 +136,17 @@ local function draw(entry, piece, key, relative, make, hidden, parts, frames)
 		return nil
 	end
 	-- A copy wears what its still part wore when it was made: a skin put on or taken off since means a new copy.
-	local look = still:GetAttribute("Skin")
+	local look = entry.gold and "gold" or still:GetAttribute("Skin")
 	local copy = piece.copies[key]
 	if not copy or piece.of ~= still or piece.look ~= look then
 		for _, old in piece.copies do old:Destroy() end
 		table.clear(piece.copies)
 		copy = make(still)
-		for _, child in copy:GetChildren() do if not child:IsA("SurfaceAppearance") then child:Destroy() end end
+		for _, child in copy:GetChildren() do if entry.gold or not child:IsA("SurfaceAppearance") then child:Destroy() end end
+		if entry.gold then -- (a copy stands outside its plane, so the plane's gold does not reach it)
+			copy.Material, copy.Color = Enum.Material.SmoothPlastic, COLOURS.gold
+			if copy:IsA("MeshPart") then copy.TextureID = "" end
+		end
 		copy.Anchored, copy.CanCollide, copy.CanQuery, copy.CanTouch, copy.Parent = true, false, false, false, folder
 		piece.copies[key], piece.of, piece.look = copy, still, look
 	end
@@ -175,6 +180,8 @@ function Motion.start()
 			end
 			local entry = track(model)
 			entry.waiting = nil
+			local gold = model:GetAttribute("Gold") == true
+			if entry.gold ~= gold then entry.gold = gold; rest(entry, "gush") end
 			if not (entry.spin or entry.tank or entry.soda) then continue end
 			local hidden = Deaths.dying(model) or model:GetAttribute("InHand")
 			local shown = SHOWN[model:GetAttribute("State")] and not hidden
@@ -313,7 +320,7 @@ function Motion.start()
 					local back, right, up = frame.LookVector, -frame.RightVector, frame.UpVector
 					if not entry.gush then
 						entry.gush = {}
-						for side = 1, 2 do for _, spec in GUSH[side] do table.insert(entry.gush, ball(spec.foam and "foam" or "soda")) end end
+						for side = 1, 2 do for _, spec in GUSH[side] do table.insert(entry.gush, ball(gold and (spec.foam and "goldFoam" or "gold") or spec.foam and "foam" or "soda")) end end
 					end
 					local n = 0
 					for side = 1, 2 do
