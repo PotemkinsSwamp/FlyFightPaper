@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [Bots follow each player, built; waiting for Alan's look](handoff-2027-01-01-2118-beta-lane-bots-follow-each-player.md). Built, not in FFP Test yet (389 there). Next: Alan's look in Studio, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
-Previous (beta): [Bots on a curve](handoff-2027-01-01-2054-beta-lane-bots-on-a-curve.md)
+★ START HERE (beta): [Bots crash like people, built; waiting for Alan's look](handoff-2027-01-01-2229-beta-lane-bots-crash.md). Built, not in FFP Test yet (389 there). Next: Alan's look in Studio, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
+Previous (beta): [Bots follow each player](handoff-2027-01-01-2118-beta-lane-bots-follow-each-player.md)
 
 
 
