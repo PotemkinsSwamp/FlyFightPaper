@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Local Flight Club](handoff-2027-01-01-update-one-lane-flight-club.md).
+**START HERE for Claude.** [Returning pilot menu and Flight Club](handoff-2027-01-01-update-one-lane-menu-to-flight-club.md). Alan rejected the strip layout. Resume with a measured central plaza, six inward-facing fronts and two decks when directed.
+
+Previous [Local Flight Club](handoff-2027-01-01-update-one-lane-flight-club.md).
 
 Previous [Snow Day on Low](handoff-2026-12-31-update-one-lane-light-snow.md).
 
