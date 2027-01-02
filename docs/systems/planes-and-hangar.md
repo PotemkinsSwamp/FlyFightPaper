@@ -1,5 +1,7 @@
 # Planes and hangar
 
+The [Flight Club walkthrough](../../future/flight-club/README.md) is a separate local study of the returning pilot lobby.
+
 The private [Snow Day display](../../future/update-one/light-snow/README.md) uses the same hazard rules at every graphics setting.
 
 In FFP UPD 1, [assistance memory and the low-detail Lab](../decisions/2026-12-31-light-lab.md) follow the public steering and graphics rules.

@@ -1,6 +1,8 @@
-# FFP UPD 1 | Private test | December 31
+# FFP UPD 1 | Private test | January 1
 
 ## Since Alan last checked
+
+- [Flight Club](../docs/playtests/2027-01-01-flight-club.md) is a local walkthrough only. The published games are unchanged.
 
 - [Snow Day on Low](../docs/playtests/2026-12-31-light-snow.md) passed the 12-plane Studio check. Flying was smoother. Studio memory was higher.
 
@@ -17,6 +19,8 @@
 Review the [backlog](../future/update-one/BACKLOG.md) and [integration gates](../future/update-one/INTEGRATION.md). Check migration and performance before release. No public release approved.
 
 ## Waiting on Alan
+
+- Try 1 for the desk, 2 for the Bell Tower and 3 for the volcano. Compare the shop, courts and view of passing planes.
 
 - Check Snow Day on a phone in a blizzard. Watch the ice warnings and the snowman as you approach.
 
