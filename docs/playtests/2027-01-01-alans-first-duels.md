@@ -21,4 +21,8 @@ His answer the same evening: pay by what you do, show the Rank Points moving, wh
 He played that the same night. Likes the card, the climb and the winners; the scene ended abruptly, without effects, some emotes did not finish, A+ threw an empty report card and Fold It Up showed the wrong picture from an odd
 place; the hardest bots were still easy. Changed after it: [the ending](../decisions/2027-01-01-the-duel-ending-hits.md), [the bots](../decisions/2027-01-01-bots-defend-themselves.md).
 
+Late that evening: "after a duels it just shows this screen so obv thats broken", an empty gold sheet over Rematch and Back. The card's gold backing lay over the result: taking the slap's
+paper scraps away had shuffled the card's pieces, and the card had only been looked at before that in stills. Fixed the same night: the backing has its own layer. All five duel screens were then drawn
+twice in Studio's editor, as built and with every piece in the opposite order, and look the same. Not yet seen after a real duel.
+
 Back to [playtests](README.md)

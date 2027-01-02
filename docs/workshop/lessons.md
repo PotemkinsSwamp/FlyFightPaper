@@ -1261,6 +1261,9 @@ pm-global` (the Codex app's own are in `WindowsApps`).
 - **A step that ends by its own safety timer looks like a pass** (2026-12-24): the Range said 3/3 with no shot fired. Read the shots and hits too.
 - **Overlapping UI pieces need ZIndex set** (2026-11-18): Roblox draws siblings with equal ZIndex in no fixed order, so
   a card picture drew over its own words and squares in Play though it was made first. Paper 0, words 1, marks above.
+  **Removing one piece shuffles the others** (2027-01-01, the duel's end card came up as an empty gold sheet for Alan): the card's scraps
+  were destroyed, its gold backing moved last in the list and covered the result. A still right after building looks fine. Check: in Edit,
+  clone the finished screen with every frame's children put back in the opposite order, and compare the two pictures; they must match.
 - **Roblox shrinks and squashes pictures without smoothing** (2026-11-18): torn paper edges go jagged when a picture
   is drawn much smaller or squashed (an 866-wide tab drawn 220 wide; a 1000 x 236 strip drawn 1069 x 164). Draw
   pieces near the size they are stored at; a bigger master picture makes it worse.
