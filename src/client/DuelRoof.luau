@@ -24,7 +24,6 @@ local ScreenFit = require(script.Parent.ScreenFit)
 local dress = require(script.Parent.TornPaper).dress
 local Roof = {}
 local KID = 28 -- studs
-Roof.KID = KID -- (and on the bell tower after a class match: WinnersCutscene)
 local FOV, TILT = 50, math.rad(8)
 local TALL, MID = 2.4, 0.78 -- the picture's height where they stand and its middle over the roof, in kids
 local BOOKS_TALL, BOOKS_MID = 3.5, 1.1 -- the same for Book Kicker, whose kid needs the book stack: everybody else stands on the roof itself
@@ -88,11 +87,11 @@ function Roof.jolt(k) -- this frame: how the camera is thrown, and degrees off t
 end
 -- A soft shadow where somebody stands, unseen until they land (their own would fall at the lens, where they really are); and it goes where they
 -- go: Book Kicker hops off the books.
-function Roof.shade(s, at)
+function Roof.shade(s, at, tall) -- `tall`: how tall its kid looks there, if not KID
 	local discs = {}
 	for i = 1, 4 do
 		local disc = Instance.new("Part")
-		local wide = KID * (0.28 + i * 0.07)
+		local wide = (tall or KID) * (0.28 + i * 0.07)
 		disc.Shape, disc.Size, disc.CFrame = Enum.PartType.Cylinder, Vector3.new(0.1, wide, wide), CFrame.new(at + Vector3.yAxis * (0.12 + i * 0.03)) * CFrame.Angles(0, 0, math.pi / 2)
 		disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch, disc.CastShadow = true, false, false, false, false
 		disc.Color, disc.Material, disc.Transparency, disc.Parent = Color3.new(), Enum.Material.SmoothPlastic, 1, s.set

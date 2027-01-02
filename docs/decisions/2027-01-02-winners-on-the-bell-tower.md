@@ -8,6 +8,8 @@ Every class match, the day's modes included, now ends on top of the bell tower i
 4. The biggest ring: first lands in the middle, in front of the bell, with dust and a shake.
 5. The camera circles slowly while all three do their emotes, sized to fit under the roof.
 
+**After his first look the same day:** second and third a little behind first, all three further back from the edge, and a little smaller, "they're kind of forced in there". Built: 18% smaller, 18 to 23 studs further in, with the camera showing more of the belfry. Book Kicker did nothing for him: the scene gave the book stack only to an emote somebody wears, not to one picked with a Dev button. Fixed.
+
 He approved these five beats ("go ahead and build the winner circle. That looks good to me"). Gone with it: the dark, the spotlights, the desks, and buildings fading out of the shot.
 
 The same day, on the **gold boost**: it keeps the bottle rockets, "as long as the water that comes out is gold and it's just like all gold". No model of its own.

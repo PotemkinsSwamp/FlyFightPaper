@@ -35,13 +35,14 @@ local LIGHT_AT, TURN, LANDS = 0.6, 1.0, 0.1
 local CARD = 10 -- the results card's seconds at the end of the winners' moment (Alan 2026-10-18: about 10)
 local AWAY = 2 -- the tower stays alive behind the card, out of focus, this long: what ends on the lens goes on (Alan 2026-11-25: Bubblegum's gum was never scraped off the glass); then the room is back
 -- The belfry (workspace.Arena.CityToys "bell-tower/..."): a deck level with its parapet, so nobody stands behind a wall to their knees; the side
--- with nothing in front of it down to the street and the sun on it (west). How far out 1st and the others stand, and how far apart.
+-- with nothing in front of it down to the street and the sun on it (west). How tall the winners are up there, how far out 1st and the others stand
+-- (well back from the edge, 1st a little before the others), and how far apart (Alan 2027-01-02: smaller and further in, they looked forced in).
 local DECK, DEEP, OPEN, BACK = 329.1, 148.6, 89, -Vector3.xAxis -- its height, how deep it is, the opening between the pillars, out towards the camera
-local OUT_FIRST, OUT_SIDE, APART = 63, 57, 30
+local KID, OUT_FIRST, OUT_SIDE, APART = 23, 45, 34, 29
 local BELL_TOP = Vector3.new(0, 425, 0) -- it swings from here
--- The picture, in the winners' own heights as they look up there (DuelRoof.KID): how tall it is, its middle over the deck, the room beside the
--- outside ones (the crowd's buttons and names go there); for Book Kicker, whose kid needs the book stack, taller. How far round the camera goes, to each side.
-local TALL, MID, SIDE_ROOM, BOOKS_TALL, BOOKS_MID = 2.8, 1.02, 1.15, 3.5, 1.35
+-- The picture, in the winners' own heights as they look up there: how tall it is, its middle over the deck, the room beside the
+-- outside ones (the crowd's buttons and names go there). Tall enough for Book Kicker, who stands on the book stack. How far round the camera goes, to each side.
+local TALL, MID, SIDE_ROOM = 3.5, 1.25, 1.15
 local ROUND, SWING, LOW = math.rad(9), math.rad(12), 25
 local DROP, HIGH = 0.3, 2.6 -- they fall: seconds, from how high up
 local SHOT_FOV, RUSH = 50, 82 -- the lens; and on the way up
@@ -1559,7 +1560,7 @@ function Cutscene.play(winners, onStage, seed)
 	local toys = room and room:FindFirstChild("CityToys")
 	if not toys then return end
 	local Roof = require(script.Parent.DuelRoof) -- (its thuds, scraps and shadows; here, as it needs this file first)
-	local camera, KID = workspace.CurrentCamera, Roof.KID
+	local camera = workspace.CurrentCamera
 	local height = Avatars.standing_height_studs -- every avatar is scaled to stand this tall (AvatarService)
 	local q = height / KID -- how much bigger the emotes' own space is than the town
 	local look = (-BACK * math.cos(math.rad(GROUP_TILT)) - Vector3.yAxis * math.sin(math.rad(GROUP_TILT))).Unit
@@ -1568,9 +1569,9 @@ function Cutscene.play(winners, onStage, seed)
 	local places = { on(OUT_FIRST, 0), on(OUT_SIDE, APART), on(OUT_SIDE, -APART) }
 	-- As close as the whole screen allows, both ways. On a phone ViewportSize is only the notch-free middle (749 x 381 of a picture drawn 873 x 401).
 	local whole = wholeScreen.AbsoluteSize.Y > 1 and wholeScreen.AbsoluteSize or camera.ViewportSize
-	local books, tanHalf = Cutscene.chosen[1] == "BookKicker", math.tan(math.rad(SHOT_FOV / 2))
-	local distance = math.max((APART + SIDE_ROOM * KID) / (whole.X / math.max(whole.Y, 1)), (books and BOOKS_TALL or TALL) * KID / 2) / tanHalf
-	local aim = places[1] + Vector3.yAxis * (books and BOOKS_MID or MID) * KID
+	local books, tanHalf = Cutscene.emoteName(1) == "BookKicker", math.tan(math.rad(SHOT_FOV / 2)) -- (by emoteName: the Dev buttons name one too)
+	local distance = math.max((APART + SIDE_ROOM * KID) / (whole.X / math.max(whole.Y, 1)), TALL * KID / 2) / tanHalf
+	local aim = places[1] + Vector3.yAxis * MID * KID
 	local eye = aim - look * distance
 	local function holdAt(angle) return CFrame.lookAt(aim + CFrame.Angles(0, angle, 0) * (eye - aim), aim) end
 	-- The way up: from over the street, a little round the tower (buildings stand close on both sides of it).
@@ -1640,7 +1641,7 @@ function Cutscene.play(winners, onStage, seed)
 		local entry = winners[place]
 		local copy = source.Parent and Cutscene.tv.stand(state, place, source, BACK, entry.actorId, eye + (places[place] - eye) * q, false, not (books and place == 1), entry.teamId)
 		if not copy then return end
-		copy.roof, copy.shade = places[place], Roof.shade(state, places[place])
+		copy.roof, copy.shade = places[place], Roof.shade(state, places[place], KID)
 		copy.edge = (DEEP / 2 - (places[place] - Vector3.new(0, DECK, 0)):Dot(BACK)) * q -- (WinnersCrowd: the deck's front edge, in the emotes' space)
 		clockIn(state, copy, place, state.start + ARRIVE)
 	end
@@ -1738,7 +1739,8 @@ function Cutscene.play(winners, onStage, seed)
 		-- Each plate pops in as its winner lands, its top under their feet.
 		local screen = camera.ViewportSize
 		-- a pipeline emote on 1st says when it has the lens (name plates and the Menu tag put away, as for the book and the gum)
-		local over = state.extra and state.extra.made.covered and state.extra.made.covered(state.extra.st, t - ARRIVE - state.extraAt) or false
+		local over = state.extra and state.extra.made.covered and state.extra.made.covered(state.extra.st, t - ARRIVE - state.extraAt)
+			or state.flickAt ~= nil and t - ARRIVE > state.flickAt + FLICK_FLIGHT * 0.6 and t < leave -- Camera Flick: the plane on the lens, the camera on its back
 		for place, w in state.winners do
 			local plate = state.plates[place]
 			local shown = t - ARRIVE - LIGHT_AT - (3 - place) * TURN
