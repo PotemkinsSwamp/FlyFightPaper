@@ -1,4 +1,4 @@
--- Ink Spill (docs/plan/COME-BACK-TOMORROW-PLAN.md, "Ink Spill, how it plays"): two rounds, some planes start inky, whoever they take down
+-- Ink Spill (docs/plan/COME-BACK-TOMORROW-PLAN.md, "Ink Spill, how it plays"): two rounds, one plane starts inky, whoever it takes down
 -- turns inky too, most points wins. Pure: the clock and the Random come in from outside.
 -- Phases: ROUND -> PAUSE -> ROUND -> OVER.
 local Rules = {}
@@ -6,16 +6,16 @@ Rules.__index = Rules
 
 Rules.NUMBERS = table.freeze({
 	rounds = 2,
-	round_seconds = 180,
+	round_seconds = 210,
 	pause_seconds = 8, -- ponytail: the plan gives no length
-	inky = 3, -- how many begin a round inky
-	small_below = 6, -- with fewer planes than this...
-	small_per_inky = 4, -- ...one inky for each so many, at least one (ponytail: the plan leaves it open)
+	inky = 1, -- how many begin a round inky (Alan 2027-01-01: one, and it spreads from there)
 	clean_seconds = 10, -- each full stretch of this long clean...
 	clean_points = 10, -- ...pays this
-	survivor_points = 100, -- clean at the bell, or the last one to go inky
-	ink_points = 75,
-	stop_points = 25, -- a clean plane takes down an inky one
+	survivor_points = 400, -- clean at the bell (Alan 2027-01-01: one round survived is about first place, two are surely first)
+	last_points = 150, -- nobody clean at the bell: the last one to go inky
+	ink_points = 100,
+	stop_points = 50, -- a clean plane takes down an inky one
+	desk_seconds = 6, -- in the hangar at most, once repaired: nobody sits the ink out there
 	few = 3, -- this many clean or fewer get outlined
 	join_clean_seconds = 20, -- ponytail: a joiner this early in a round is still clean, later inky
 })
@@ -23,7 +23,7 @@ local N = Rules.NUMBERS
 
 function Rules.new(options)
 	local self = setmetatable({ random = options.random, ids = {}, inky = {}, score = {}, inked = {}, at = {}, since = {}, turned = {},
-		began = {}, events = {}, round = 0 }, Rules)
+		began = {}, events = {}, round = 0, why = {}, survived = {} }, Rules)
 	for _, id in options.ids do self:_add(id) end
 	self:_start(options.now)
 	return self
@@ -31,7 +31,7 @@ end
 
 function Rules:_add(id)
 	table.insert(self.ids, id)
-	self.inky[id], self.score[id], self.inked[id], self.at[id] = false, 0, 0, 0
+	self.inky[id], self.score[id], self.inked[id], self.at[id], self.survived[id] = false, 0, 0, 0, 0
 end
 
 function Rules:_event(kind, fields)
@@ -48,7 +48,8 @@ function Rules:_list(inky)
 	return list
 end
 
-function Rules:_give(id, points, now)
+function Rules:_give(id, points, now, why)
+	self.why[id] = why
 	self.score[id] += points
 	self.at[id] = now
 end
@@ -57,14 +58,14 @@ end
 function Rules:_settle(id, now)
 	while self.since[id] + N.clean_seconds <= now do
 		self.since[id] += N.clean_seconds
-		self:_give(id, N.clean_points, self.since[id])
+		self:_give(id, N.clean_points, self.since[id], "clean")
 	end
 end
 
 function Rules:_start(now)
 	self.phase, self.round, self.startedAt, self.untilAt = "ROUND", self.round + 1, now, now + N.round_seconds
 	self.few, self.last, self.lastInked, self.turned = false, false, nil, {}
-	local need = #self.ids < N.small_below and math.max(1, #self.ids // N.small_per_inky) or N.inky
+	local need = N.inky
 	local pool = {}
 	for _, id in self.ids do
 		self.inky[id], self.since[id] = false, now
@@ -90,7 +91,7 @@ function Rules:leave(id, now)
 	local was = self.inky[id]
 	if was == nil then return end
 	table.remove(self.ids, table.find(self.ids, id))
-	self.inky[id], self.score[id], self.inked[id], self.at[id], self.since[id], self.began[id] = nil, nil, nil, nil, nil, nil
+	self.inky[id], self.score[id], self.inked[id], self.at[id], self.since[id], self.began[id], self.survived[id] = nil, nil, nil, nil, nil, nil, nil
 	if self.phase ~= "ROUND" or not was or #self:_list(true) > 0 then return end
 	local clean = self:_list(false)
 	-- ponytail: with one clean plane and no inky one left, the round just runs to the bell
@@ -109,13 +110,13 @@ function Rules:down(victim, killer, now, _, ram)
 	if killer == victim or self.inky[killer] == nil then killer = nil end -- ponytail: a killer who has left counts as a crash
 	if self.inky[victim] then
 		-- (a ram: the killer may have turned inky a moment ago by this same hit)
-		if killer and (not self.inky[killer] or ram and self.turned[killer] == now) then self:_give(killer, N.stop_points, now) end
+		if killer and (not self.inky[killer] or ram and self.turned[killer] == now) then self:_give(killer, N.stop_points, now, "wiped") end
 	elseif not killer or self.inky[killer] then
 		self:_ink(victim, killer, now)
 		self.lastInked = victim
 		if killer then
 			self.inked[killer] += 1
-			self:_give(killer, N.ink_points, now)
+			self:_give(killer, N.ink_points, now, "inked")
 		end
 	end
 end
@@ -149,7 +150,14 @@ end
 function Rules:_end(clean, at, now)
 	-- ponytail: if the last clean plane leaves, the one inked before it still counts as the last to go inky
 	local survivors = #clean > 0 and clean or self.inky[self.lastInked] and { self.lastInked } or {}
-	for _, id in survivors do self:_give(id, N.survivor_points, at) end
+	for _, id in survivors do
+		if #clean > 0 then
+			self.survived[id] += 1
+			self:_give(id, N.survivor_points, at, "spotless")
+		else
+			self:_give(id, N.last_points, at, "clean")
+		end
+	end
 	self:_event("roundEnd", { round = self.round, ids = table.clone(survivors) })
 	if self.round < N.rounds then
 		self.phase, self.untilAt = "PAUSE", now + N.pause_seconds
@@ -169,11 +177,13 @@ function Rules:points()
 	return table.clone(self.score)
 end
 
--- Most points; then more planes inked; then who got there first (ponytail: still level, who joined first).
+-- Clean to the end of every round first; then most points; then more planes inked; then who got there first (ponytail: still level, who joined first).
 function Rules:standing()
 	local order, seat = table.clone(self.ids), {}
 	for i, id in self.ids do seat[id] = i end
 	table.sort(order, function(a, b)
+		local all, every = self.survived[a] >= N.rounds, self.survived[b] >= N.rounds
+		if all ~= every then return all end
 		if self.score[a] ~= self.score[b] then return self.score[a] > self.score[b] end
 		if self.inked[a] ~= self.inked[b] then return self.inked[a] > self.inked[b] end
 		if self.at[a] ~= self.at[b] then return self.at[a] < self.at[b] end

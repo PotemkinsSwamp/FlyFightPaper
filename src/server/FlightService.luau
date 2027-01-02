@@ -153,6 +153,7 @@ function Service.new()
   end
   -- Down (QuickLaunch; Alan 2026-12-22): "again" puts the same plane back in the air at once (Service:again), "hangar"
   -- brings the desk at once; neither sooner than quick_launch_after_seconds.
+  if (action=="again" or action=="hangar") and p.out then p.respawnAt=math.min(p.respawnAt,workspace:GetServerTimeNow());return end
   if action=="again" or action=="hangar" then if not (action=="hangar" and self:home(p)) then self:sooner(p,action=="again") end;return end
   local now=workspace:GetServerTimeNow();if now-p.lastAction<0.35 then return end;p.lastAction=now
   if action=="fresh" and p.model:GetAttribute("State")=="DESK" and not p.serviceBusy then self:destroy(p,{kind="fresh"},"fresh")
@@ -590,7 +591,8 @@ function Service:destroy(p,how,cause)
  p.body.Anchored=true;p.body.CanCollide=false;p.body.CanQuery=false;p.respawnAt=workspace:GetServerTimeNow()+Gameplay.combat.respawn_seconds
  p.refoldAt=nil
  -- A player's own plane in a match may be sent straight back up (Service:again); LaunchFrom shows them the buttons.
- local own=p.player and not self.oneLife and not p.duel and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
+ -- (One life a round: one button, to the glass box: QuickLaunch.)
+ local own=p.player and not p.duel and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
  p.asked,p.quick=nil,nil;p.againFrom=own and workspace:GetServerTimeNow()+Gameplay.combat.quick_launch_after_seconds or nil
  p.model:SetAttribute("LaunchFrom",p.againFrom)
  if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
@@ -920,7 +922,7 @@ function Service:regionsFor(p,now)
  end
  if now-p.launchAt<3 or p.noLand then return end -- (noLand: a lesson before its flight home)
  local homes={{home=p.home,key="desk:"..p.seat}}
- for index,desk in ipairs(p.area and {} or self.neutralDesks) do
+ for index,desk in ipairs((p.area or self.day and self.day.mode=="HOMEWORK") and {} or self.neutralDesks) do -- (there they are the teams' forts)
   for slot=1,2 do table.insert(homes,{home=desk.CFrame*CFrame.new(slot==1 and -48 or 48,desk.Size.Y/2+2.8,0),key="neutral:"..index..":"..slot}) end
  end
  if p.team then

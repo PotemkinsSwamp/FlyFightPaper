@@ -13,12 +13,13 @@ Rules.NUMBERS = table.freeze({
 	takedown_points = 50,
 	grab_points = 100,
 	save_points = 75,
+	chasers = 2, -- bots: this many of each team go for every ball
 })
 local N = Rules.NUMBERS
 
 function Rules.new(options)
 	local self = setmetatable({ random = options.random, endsAt = options.now + N.match_seconds, ids = {}, team = {}, own = {}, reached = {},
-		strung = {}, downed = {}, balls = {}, score = { red = 0, blue = 0 }, events = {}, made = 0, gains = 0 }, Rules)
+		strung = {}, downed = {}, balls = {}, score = { red = 0, blue = 0 }, events = {}, made = 0, gains = 0, why = {} }, Rules)
 	for _, id in options.ids do self:enter(id, options.teams and options.teams[id], options.now) end
 	return self
 end
@@ -44,7 +45,9 @@ function Rules:leave(id, _now)
 	self.team[id], self.own[id], self.reached[id], self.strung[id], self.downed[id] = nil, nil, nil, nil, nil
 end
 
-function Rules:_gain(id, points)
+-- why: what the points were for, read by the screens' pop-up (DayModes takes it).
+function Rules:_gain(id, points, why)
+	self.why[id] = why
 	self.gains += 1
 	self.own[id] += points
 	self.reached[id] = self.gains
@@ -63,7 +66,7 @@ function Rules:down(victim, killer, now, position, _ram)
 	local strung = self.strung[victim]
 	self.strung[victim], self.downed[victim] = 0, true
 	if not killer or killer == victim then return end -- crashed alone: no ball, and the string's balls vanish (ponytail)
-	if self.team[killer] then self:_gain(killer, N.takedown_points) end
+	if self.team[killer] then self:_gain(killer, N.takedown_points, "loose") end
 	self:_ball(team, victim, position, now)
 	if strung == 0 then return end
 	self:_event({ kind = "burst", id = victim, count = strung })
@@ -84,13 +87,13 @@ end
 
 function Rules:_caught(ball, id)
 	if self.team[id] == ball.team then
-		self:_gain(id, N.save_points)
+		self:_gain(id, N.save_points, "saved")
 		self:_event({ kind = "saved", id = id, whose = ball.fell, ball = ball.id })
 	else
 		local team = self.team[id]
 		self.score[team] += 1
 		self.strung[id] = math.min(self.strung[id] + 1, N.string_most)
-		self:_gain(id, N.grab_points)
+		self:_gain(id, N.grab_points, "grabbed")
 		self:_event({ kind = "grabbed", id = id, whose = ball.fell, ball = ball.id, team = team, points = self.score[team] })
 	end
 end
@@ -148,17 +151,22 @@ function Rules:nearest(id, position)
 	return best
 end
 
--- The nearest flying plane of each team to every ball. ponytail: one plane can be named for several balls; the server picks.
+-- The nearest flying planes of each team to every ball, both teams' balls alike: [ball] = list of ids. ponytail: one plane can be named for
+-- several balls; the server picks.
 function Rules:chasers(planes)
 	local out = {}
 	for _, ball in self.balls do
-		local who, far = {}, { red = math.huge, blue = math.huge }
+		local near = { red = {}, blue = {} }
 		for _, id in self.ids do
-			local plane, team = planes[id], self.team[id]
+			local plane = planes[id]
 			if plane and plane.flying and not self.downed[id] then
-				local d = (ball.position - plane.position).Magnitude
-				if d < far[team] then who[team], far[team] = id, d end
+				table.insert(near[self.team[id]], { id = id, far = (ball.position - plane.position).Magnitude })
 			end
+		end
+		local who = {}
+		for _, list in near do
+			table.sort(list, function(a, b) return a.far < b.far end)
+			for i = 1, math.min(N.chasers, #list) do table.insert(who, list[i].id) end
 		end
 		out[ball.id] = who
 	end

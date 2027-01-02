@@ -17,62 +17,62 @@ All modes but the blimp, with bots, through the Dev menu's "Next: ..." buttons. 
 ## All modes
 | What he said | What it was | State |
 |---|---|---|
-| Bots do not play the objective enough, in any mode: "a game mode toggle" | Few are sent (one a ball in Paper Grab, 2 or 3 in Homework) and the rest fight as in any match | next |
-| "Pad open, approach ring / wait here" floats about near the free desk. Should be like "Your hangar", locked above it, for a beginner's first matches | An old note, pushed to the screen's edge when the desk is out of view | next |
+| Bots do not play the objective enough, in any mode: "a game mode toggle" | Few are sent (one a ball in Paper Grab, 2 or 3 in Homework) and the rest fight as in any match | built 2027-01-02 |
+| "Pad open, approach ring / wait here" floats about near the free desk. Should be like "Your hangar", locked above it, for a beginner's first matches | An old note, pushed to the screen's edge when the desk is out of view | built 2027-01-02 |
 | Winners' circle: like the duels', on the bell tower or the highest flat roof, slams, emotes still going | | his choice (beats first) |
-| Say when somebody flies the wrong way | | next |
+| Say when somebody flies the wrong way | | built 2027-01-02 |
 
 ## Paper Grab
 | What he said | What it was | State |
 |---|---|---|
-| The balls hang as if on a pole: nothing when you brake or turn | Each ball is pulled straight behind the plane almost at once, at a fixed distance | next |
-| The balls leave the runway before you do. Best hidden until you leave the hand | | next |
+| The balls hang as if on a pole: nothing when you brake or turn | Each ball is pulled straight behind the plane almost at once, at a fixed distance | built 2027-01-02 |
+| The balls leave the runway before you do. Best hidden until you leave the hand | | built 2027-01-02 |
 | Should you drop the string when folded? | Yes, by rule: whoever takes down a long string leaves up to five balls | stays |
 
 ## Ink Spill
 | What he said | What it was | State |
 |---|---|---|
-| The hangar: only long enough to repair, then out | | next |
-| One starts inked, it spreads from there | Three started, by rule | next |
-| The inked should be one team; "it said I was inked ... now I'm clean again" | They cannot hurt each other. The second round had begun, and nothing said so clearly | next |
-| Many points for folding somebody as an inked one; points for folding an inked one; surviving must pay so much that one round survived is about first place and two are surely first | 75, 25 and 100 | his choice (numbers) |
-| Say when one is left | Only a small note | next |
+| The hangar: only long enough to repair, then out | | built 2027-01-02 |
+| One starts inked, it spreads from there | Three started, by rule | built 2027-01-02 |
+| The inked should be one team; "it said I was inked ... now I'm clean again" | They cannot hurt each other. The second round had begun, and nothing said so clearly | built 2027-01-02 |
+| Many points for folding somebody as an inked one; points for folding an inked one; surviving must pay so much that one round survived is about first place and two are surely first | 75, 25 and 100; now 100, 50 and 400, clean through both is first | built 2027-01-02, numbers for him to judge |
+| Say when one is left | Only a small note | built 2027-01-02 |
 | How do we make the clean ones hard to hunt? | | his choice |
 
 ## Steal the Homework
 | What he said | What it was | State |
 |---|---|---|
-| The mark over the desks (yours, theirs): "very poor". A concept picture first | Three bars and a word | next (picture first) |
-| The free desks: off, no ring. Hangars blocked off, a giant flagpole in front, a fort; the flag climbs it, then the next one comes | | next (picture first) |
-| You could hide with the flag at your own desk: drop it there | | next |
-| Carrying it makes flying hard: "like it's dragging me" | Carrying caps every plane at 99: a fast plane loses a third of its speed, and boost is off | next |
-| "+1, +2, +10, +300" says nothing | | next |
+| The mark over the desks (yours, theirs): "very poor". A concept picture first | Three bars and a word | pictures made 2027-01-02 ("the other things were fine"); build next |
+| The free desks: off, no ring. Hangars blocked off, a giant flagpole in front, a fort; the flag climbs it, then the next one comes | | pictures made 2027-01-02 ("the other things were fine"); build next |
+| You could hide with the flag at your own desk: drop it there | | built 2027-01-02 |
+| Carrying it makes flying hard: "like it's dragging me" | Carrying caps every plane at 99: a fast plane loses a third of its speed, and boost is off | built 2027-01-02 |
+| "+1, +2, +10, +300" says nothing | | built 2027-01-02 |
 | The name should say capture the flag | | his choice |
 
 ## Gold Rush ("pretty fun", 15 planes is right)
 | What he said | What it was | State |
 |---|---|---|
-| Ram somebody and die: you still move on a plane. Should not | By rule a ram counted as a takedown for both | next |
-| Say what the next plane is, above Lift, on a phone too | | next |
+| Ram somebody and die: you still move on a plane. Should not | By rule a ram counted as a takedown for both | built 2027-01-02 |
+| Say what the next plane is, above Lift, on a phone too; then (2027-01-02, on the picture): "show the actual plane model ... with its weapons. Also with a name" | | built 2027-01-02 |
 | The last ram plane needs more help: real people would all go for it | | his choice |
 
 ## Last Plane Flying
 | What he said | What it was | State |
 |---|---|---|
-| Two rounds, a little longer. The circle from the start, in steps with 10 to 20 seconds of rest between | Three rounds; the circle began at 60 seconds and crept without a stop | next |
-| The circle must end round a fan | It ended at four spots without one | next |
-| You cannot see the dark from inside | Only a line on the ground | next |
-| The glass box: no ground under the feet (the kid floats), and far too small for 11 | | next |
-| Folded: no way out of the fold camera to the box | | next |
-| Too quick at the end of a round: celebrate the last plane | One second | next |
-| Bots fly out of the circle and are not careful with their one life | Only a pull back to the middle, near the edge | next |
+| Two rounds, a little longer. The circle from the start, in steps with 10 to 20 seconds of rest between | Three rounds; the circle began at 60 seconds and crept without a stop | built 2027-01-02 |
+| The circle must end round a fan | It ended at four spots without one | built 2027-01-02 |
+| You cannot see the dark from inside | Only a line on the ground | built 2027-01-02 |
+| The glass box: no ground under the feet (the kid floats), and far too small for 11 | | built 2027-01-02 |
+| Folded: no way out of the fold camera to the box | | built 2027-01-02 |
+| Too quick at the end of a round: celebrate the last plane | One second | built 2027-01-02 |
+| Bots fly out of the circle and are not careful with their one life | Only a pull back to the middle, near the edge | built 2027-01-02 |
 | The desk, repairs and lift when the circle closes; pick-ups? | | his choice |
 
 ## Weapons
 | What he said | What it was | State |
 |---|---|---|
-| The guided eraser's ring looks stupid | | next |
-| In a crowd it should stay with whoever you locked last | It kept a target only while it was in the cone; then the nearest | next |
+| The guided eraser's ring looks stupid | | built 2027-01-02 |
+| In a crowd it should stay with whoever you locked last | It kept a target only while it was in the cone; then the nearest | built 2027-01-02 |
 | Is the stubby crayon weaker? | "Nah, I think it's fine" | |
 
 Back to [playtests](README.md)

@@ -801,19 +801,24 @@ function Match:snapshot()
 end
 -- A day's mode (server/DayModes). Its points: whole numbers each player has so far; where they pay ("points"), what came on top of the last
 -- time is earned now.
-function Match:dayPoints(points)
+-- why: [key] = what they were for, for the pop-up.
+function Match:dayPoints(points, why)
     local r = self.round
     if self.phase ~= "ACTIVE" or r.ended then return end
     for key, total in points do
         local p = r.participants[key]
         if p then p.dayScore = total end -- (what the screens show, as the places go by it; contribution stays the paid points)
-        local more = p and total - (p.dayPoints or 0) or 0
+        local share = Rules.SPECIAL[r.mode].share or 1
+        local shown = p and total - (p.dayPoints or 0) or 0
+        local more = p and math.floor(total * share) - math.floor((p.dayPoints or 0) * share) or 0
         if more > 0 then
             p.dayPoints = total
             if Rules.SPECIAL[r.mode].pays == "points" then
                 r.dayEarnings = (r.dayEarnings or 0) + 1
                 p.contribution += more
                 self:_earned(p, more, "day_mode", "day:" .. r.dayEarnings, self.now)
+                r.earnings[#r.earnings].why = why and why[key]
+                r.earnings[#r.earnings].shown = shown
             end
             p.qualifyingEvents += 1
         end

@@ -4,7 +4,24 @@
 A special mode each day beside the three normal ones: Paper Grab, Ink Spill, Steal the Homework, Gold Rush, Last Plane Flying, the cardboard blimp, and on the seventh
 day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BACK-TOMORROW-PLAN.md). The screens: [their pictures](../plan/BETA-05-SCREENS.md).
 
-## Where it stands (2027-01-01)
+## Where it stands (2027-01-02)
+**Rebuilt after Alan played them** ([his notes, one by one](../playtests/2027-01-01-alans-game-modes.md)); played in the hidden PC copy, not yet in Studio or FFP Test:
+- **Paper Grab:** the balls swing like on a rope (`DayAir.swing`), and hang there only once you fly. Two bots a team go for every ball, also to save their own side's.
+- **Ink Spill:** one plane starts inky. Rounds of 3:30. Points: 10 for every 10 seconds clean, 100 for inking somebody, 50 for taking an inky one down, 400 for being clean at
+  the bell; clean through both rounds is always first. Half of each point is paid as Paper. In the hangar at most 6 seconds after the repair.
+- **Steal the Homework:** carrying takes 7% of your own speed, no cap. Landing with it drops it outside. No landing at the free desks, no rings there. Points say what
+  they are for. "Wrong way!" with an arrow after 2 seconds of flying away from your fort with it.
+- **Gold Rush:** who rams and goes down keeps the plane they had. A card shows the next plane: the real model, its guns, its name.
+- **Last Plane Flying:** two rounds. The light closes in from 10 seconds on, in four steps with 15 seconds and more of rest, and ends round one of the two fans. From inside the
+  dark stands round you as a wall. Bots stay in the light and run when hurt. Whoever is out has one button, "Glass box". The box is four times as big, with a floor you see. The
+  last plane is celebrated for 6 seconds (`LastShot`).
+- **Guided eraser:** four corners in place of the ring; in a crowd it goes back to the plane it had locked last, for 20 seconds.
+- **FREE HANGAR** hangs over a free desk's empty hangar in a player's first 5 matches, like YOUR HANGAR; the floating "Pad open" note is gone.
+
+**Open, his choice:** the forts and marks (pictures seen: "the other things were fine"; uploads need his go), a name for Homework, what makes clean planes hard to hunt, help for the golden ram,
+pick-ups in Last Plane, the winners' place. **Not provable in the hidden copy:** characters in the glass box (it has none).
+
+### Before that (2027-01-01)
 Built for January 7. In FFP Test since 2027-01-01, 16:42; not in the public game. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with
 the real models and pictures. Played in Studio with bots: all six modes, the vote, the page to choose a mode and "What's new", most of it in phone view; low mode runs in all six
 (123 to 216 frames a second on Alan's PC). Gold Rush with normal bots: plane 15 after about 12 minutes, as planned.
@@ -58,7 +75,7 @@ homework in six slices, three ink splashes and the blimp come from `assets/model
 | `src/shared/InkSpillRules.luau` | Ink Spill: who is inky, two rounds, the points. `tests/unit/InkSpillRules.spec.luau` |
 | `src/shared/HomeworkRules.luau` | Steal the Homework: grabbing, carrying, handing in, overtime. `tests/unit/HomeworkRules.spec.luau` |
 | `src/shared/GoldRushRules.luau` | Gold Rush: the fifteen planes, steps, the bell. `tests/unit/GoldRushRules.spec.luau` |
-| `src/shared/LastPlaneRules.luau` | Last Plane Flying: three rounds, the lights, the points. `tests/unit/LastPlaneRules.spec.luau` |
+| `src/shared/LastPlaneRules.luau` | Last Plane Flying: two rounds, the light in steps, the points. `tests/unit/LastPlaneRules.spec.luau` |
 | `src/shared/BlimpRules.luau` | The blimp's fight: parts, weapons, its way, Paper by damage. `tests/unit/BlimpRules.spec.luau` |
 | `src/shared/BlimpBody.luau` | The blimp's shape: where it is by the clock, what a shot or a plane touches, its wind. `tests/unit/BlimpBody.spec.luau` |
 | `src/server/BlimpFlight.luau` | The blimp on the server: hits, crashes, its guns, its wind, how bots attack it |
@@ -68,7 +85,9 @@ homework in six slices, three ink splashes and the blimp come from `assets/model
 | `src/client/DayState.luau` | The mode as the server last told it, for every screen |
 | `src/client/DayAir.luau` | Paper Grab's balls and strings, the homework sheet and flag, the desks' light |
 | `src/client/DayLooks.luau` | Ink on planes, golden planes, the fold into the next plane |
-| `src/client/LightsOut.luau` | Last Plane Flying: the night (weaker inside the light), the pillar of light, the chalk circle |
+| `src/client/LightsOut.luau` | Last Plane Flying: the night (weaker inside the light), the wall of dark round it, the pillar of light, the chalk circle where it stands next |
+| `src/client/LastShot.luau` | Last Plane Flying: the last plane celebrated on every screen |
+| `src/client/NextPlane.luau` | Gold Rush: the card with your next plane |
 | `src/server/WaitingBox.luau`, `src/client/GlassBox.luau` | The glass box above the classroom for whoever is out of a round of Last Plane Flying |
 | `src/client/WatchPilot.luau` | "Watch" from the box: behind a pilot who still flies |
 | `src/client/DayStrip.luau` | Each mode's score on the pencil strip and the short note under it |

@@ -34,21 +34,20 @@ local function all(keep, last)
 end
 function Spec.run()
 	local output, test = Suite.new()
-	test("last plane: three rounds always; slow motion for a second, then nine of break", function()
+	test("last plane: two rounds always; the last plane is celebrated, then nine seconds of break", function()
 		local r = new({ "a", "b" })
 		assert(r.phase == "FIGHT" and r.round == 1)
 		r:down("b", "a", 5);r:tick(5, {})
 		assert(r.phase == "SHOWN" and r:result() == nil)
-		r:tick(5.9, {});assert(r.phase == "SHOWN")
-		r:tick(6, {});assert(r.phase == "BREAK")
-		r:tick(14.9, {});assert(r.phase == "BREAK")
-		r:tick(15, {});assert(r.phase == "FIGHT" and r.round == 2)
-		local now = round(r, 15, { "b" });assert(r.phase == "FIGHT" and r.round == 3)
-		round(r, now, { "b" })
+		r:tick(4.9 + N.shown_seconds, {});assert(r.phase == "SHOWN")
+		r:tick(5 + N.shown_seconds, {});assert(r.phase == "BREAK")
+		r:tick(13.9 + N.shown_seconds, {});assert(r.phase == "BREAK")
+		r:tick(14 + N.shown_seconds, {});assert(r.phase == "FIGHT" and r.round == 2)
+		round(r, 14 + N.shown_seconds, { "b" })
 		assert(r.phase == "OVER" and r:result().winner == "a")
 		local kinds = {}
 		for _, event in r:take() do kinds[event.kind] = (kinds[event.kind] or 0) + 1 end
-		assert(kinds.fight == 3 and kinds.down == 3 and kinds.shown == 3 and kinds["break"] == 2 and kinds.over == 1 and #r:take() == 0)
+		assert(kinds.fight == 2 and kinds.down == 2 and kinds.shown == 2 and kinds["break"] == 1 and kinds.over == 1 and #r:take() == 0)
 	end)
 	test("last plane: the last one gets 100, everybody 1 for each plane down before them, a takedown 2", function()
 		local r = new({ "a", "b", "c" })
@@ -56,20 +55,11 @@ function Spec.run()
 		local p = r:points()
 		assert(p.c == 0 and p.b == 1 + 2 and p.a == 100 + 2 + 2)
 	end)
-	test("last plane: three rounds won without a takedown (333) beat second place with ten takedowns a round (90)", function()
+	test("last plane: two rounds won without a takedown (222) beat second place with ten takedowns a round (60)", function()
 		local r, now = new(twelve()), 0
-		for _ = 1, 3 do now = round(r, now, all("p1", "p2"), function(id) return id ~= "p2" and "p2" or nil end) end
+		for _ = 1, 2 do now = round(r, now, all("p1", "p2"), function(id) return id ~= "p2" and "p2" or nil end) end
 		local p = r:points()
-		assert(p.p1 == 333 and p.p2 == 90 and r:result().winner == "p1")
-	end)
-	test("last plane: two rounds won and nothing in the other (222) beat one round with all eleven and two second places (193)", function()
-		local r, now = new(twelve()), 0
-		now = round(r, now, all("p2"), function() return "p2" end)
-		for _ = 1, 2 do
-			local order = { "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p2" }
-			now = round(r, now, order, function(id) return id ~= "p2" and "p2" or nil end)
-		end
-		assert(r:points().p2 == 193 and r:points().p1 == 222 and r:standing()[1] == "p1")
+		assert(p.p1 == 222 and p.p2 == 60 and r:result().winner == "p1")
 	end)
 	test("last plane: two down in one step with nobody left: more takedowns this round is last", function()
 		for _, order in { { "a", "b" }, { "b", "a" } } do
@@ -98,8 +88,9 @@ function Spec.run()
 		assert(r:waiting("late") and not r:waiting("a") and r:snapshot(3).left == 2)
 		r:down("late", "a", 4);assert(r:points().a == 0)
 		r:down("b", "a", 5);r:tick(5, {});assert(r.phase == "SHOWN")
-		r:tick(6, {});assert(r:waiting("late") and not r:waiting("b"))
-		r:tick(15, {});assert(not r:waiting("late") and r:snapshot(15).left == 3 and r:points().late == 0)
+		local after = 5 + N.shown_seconds
+		r:tick(after, {});assert(r:waiting("late") and not r:waiting("b"))
+		r:tick(after + 9, {});assert(not r:waiting("late") and r:snapshot(after + 9).left == 3 and r:points().late == 0)
 	end)
 	test("last plane: leaving counts as going down, and a leaver is never the last plane", function()
 		local r = new({ "a", "b", "c" })
@@ -110,39 +101,50 @@ function Spec.run()
 		assert(e.wins.a == 1 and e.wins.b == 0)
 		e:leave("nobody", 2);e:down("nobody", "a", 2);assert(not e:waiting("nobody") and e:dark("nobody", {}, 2) == 0)
 	end)
-	test("last plane: lit all over until 1:00, then shrinking evenly to 450 across at the end spot, dark from 2:30", function()
+	test("last plane: the light closes in step by step with rests between, 450 across at the end spot, then out", function()
 		local r = new({ "a", "b" })
 		local corner = Vector3.new(1399, 0, 1099)
-		local start = r:light(0)
-		assert(r:lit(corner, 0) and r:lit(-corner, 59) and start.x == 0 and r:light(60).radius == start.radius)
-		local half, last = r:light(90), r:light(120)
-		assert(math.abs(half.radius - (start.radius + 225) / 2) < 1e-6 and half.x == last.x / 2 and half.z == last.z / 2)
-		assert(last.radius == 225 and r:light(149).radius == 225)
-		assert(r:lit(Vector3.new(last.x + 224, 300, last.z), 149) and not r:lit(Vector3.new(last.x + 226, 0, last.z), 149))
-		assert(not r:lit(Vector3.new(last.x, 0, last.z), 150) and r:light(150).radius == 0)
+		local start, steps = r:light(0), Rules.STEPS
+		assert(r:lit(corner, 0) and r:lit(-corner, steps[1].from) and start.x == 0)
+		local before = start.radius
+		for i, step in steps do
+			assert(r:light(step.from).radius == before) -- it stood still until then
+			local now = r:light(step.to)
+			assert(now.radius < before and now.radius < r:light((step.from + step.to) / 2).radius)
+			local rest = (steps[i + 1] and steps[i + 1].from or N.overtime_at) - step.to
+			assert(rest >= 15)
+			before = now.radius
+		end
+		local last = r:light(N.overtime_at)
+		assert(last.radius == 225 and last.x == r.spot.x and last.z == r.spot.z)
+		assert(r:lit(Vector3.new(last.x + 224, 300, last.z), N.black_at - 1) and not r:lit(Vector3.new(last.x + 226, 0, last.z), N.black_at - 1))
+		assert(not r:lit(Vector3.new(last.x, 0, last.z), N.black_at) and r:light(N.black_at).radius == 0)
 	end)
-	test("last plane: warned 5 seconds before, outlined from 1:00, overtime from 2:00", function()
+	test("last plane: told where the light will stand from 6 seconds before each step until it stands there", function()
 		local r = new({ "a", "b" })
-		assert(not r:warning(54) and r:warning(55) and not r:warning(60))
-		local _, x, z = r:warning(55)
-		assert(x == r:light(120).x and z == r:light(120).z)
-		assert(not r:outlined(59) and r:outlined(60) and not r:overtime(119) and r:overtime(120))
-		assert(r:snapshot(0).step == 60 and r:snapshot(100).step == 20 and r:snapshot(130).step == 20 and r:snapshot(160).step == 0)
+		for _, step in Rules.STEPS do
+			assert(not Rules.comingAt(step.from - 6.1, r.spot, ROOM) and not Rules.comingAt(step.to, r.spot, ROOM))
+			local there, moving = Rules.comingAt(step.from - 6, r.spot, ROOM)
+			assert(not moving and there.radius == r:light(step.to).radius and there.x == r:light(step.to).x)
+			assert(select(2, Rules.comingAt(step.from, r.spot, ROOM)))
+		end
+		assert(not r:outlined(N.outline_at - 1) and r:outlined(N.outline_at) and not r:overtime(N.overtime_at - 1) and r:overtime(N.overtime_at))
+		assert(r:snapshot(0).step == Rules.STEPS[1].from and r:snapshot(N.overtime_at).step == N.black_at - N.overtime_at and r:snapshot(N.black_at).step == 0)
 	end)
-	test("last plane: 2 seconds in the dark are free, then 0.05 a second; after 2:30 everybody loses 0.1", function()
+	test("last plane: 2 seconds in the dark are free, then 0.05 a second; with the last light out everybody loses 0.1", function()
 		local r = new({ "a", "b" })
-		local spot = r:light(120)
+		local spot = r:light(N.overtime_at)
 		local out = { a = { position = Vector3.new(spot.x + 500, 0, spot.z) }, b = { position = Vector3.new(spot.x, 0, spot.z) } }
 		r:tick(130, out)
 		assert(r:dark("a", out, 131.9) == 0 and r:dark("a", out, 132) == N.dark_damage and r:dark("b", out, 132) == 0)
 		r:tick(133, { a = out.b });r:tick(134, out) -- back into the light: the 2 seconds start again
 		assert(r:dark("a", out, 135) == 0)
-		assert(r:dark("a", out, 150) == N.black_damage and r:dark("b", out, 150) == N.black_damage)
+		assert(r:dark("a", out, N.black_at) == N.black_damage and r:dark("b", out, N.black_at) == N.black_damage)
 	end)
 	test("last plane: each round ends somewhere else", function()
 		local r, now, seen = new({ "a", "b" }), 0, {}
-		for _ = 1, 3 do
-			local spot = r:light(now + 120)
+		for _ = 1, 2 do
+			local spot = r:light(now + N.overtime_at)
 			assert(not seen[spot.x]);seen[spot.x] = true
 			now = round(r, now, { "b" })
 		end

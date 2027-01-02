@@ -7,6 +7,7 @@ Rules.NUMBERS = table.freeze({
 	bell_seconds = 900, -- the school bell: there is no other timer
 	bell_ram_steps = 3, -- what the ram that ends a match after the bell is worth
 	ram_back = 1, -- planes lost by being rammed
+	both_seconds = .5, -- two planes going down this close together went down in the same ram
 })
 
 local function plane(body, nose, wings, tail, mounts, booster)
@@ -30,6 +31,8 @@ Rules.PLANES = table.freeze({
 	plane("body_standard", "nose_4", "wings_1", "tail_2", { "pencil", false, false, false }), -- One shot
 	plane("body_heavy", "nose_3", "wings_1", "tail_2", { false, false, false }, "boost_twin"), -- The golden ram
 })
+-- What they are called on the screen ("Next: Bomber"), in the same order.
+Rules.NAMES = table.freeze({ "All-rounder", "Hit and run", "Fortress", "Dancer", "Chaser", "Bomber", "Trickster", "Duelist", "Shredder", "Sniper", "Hunter", "Rocket", "Double crayon", "One shot", "The golden ram" })
 local GOLD = #Rules.PLANES
 
 -- A ram's two noses, which of them hit: `looks` are the planes' noses, `to` the way from the first plane to the second, `closing` the second's
@@ -43,7 +46,7 @@ function Rules.noses(look, otherLook, to, closing)
 end
 
 function Rules.new(options)
-	local self = setmetatable({ bellAt = options.now + Rules.NUMBERS.bell_seconds, step = {}, reached = {}, rammed = {}, rams = {}, events = {}, count = 0 }, Rules)
+	local self = setmetatable({ bellAt = options.now + Rules.NUMBERS.bell_seconds, step = {}, reached = {}, rammed = {}, rams = {}, fell = {}, events = {}, count = 0 }, Rules)
 	for _, id in options.ids or {} do self:_set(id, 1) end
 	return self
 end
@@ -81,6 +84,7 @@ end
 function Rules:down(victim, killer, now, _, ram)
 	if self.over or not self.step[victim] then return end
 	if killer == victim or not self.step[killer] then killer = nil end
+	self.fell[victim] = now
 	if ram then -- judged in `tick`: head-on, both planes are reported one after the other
 		table.insert(self.rams, { victim = victim, killer = killer, now = now, golden = killer and self.step[killer] == GOLD })
 	elseif killer and now < self.bellAt then -- (after the bell nobody has weapons)
@@ -105,12 +109,17 @@ function Rules:tick(now, _)
 		end
 	end
 	self.rams = {}
-	-- All the steps back before all the steps on, so the order of a head-on's two reports changes nothing.
+	-- Whoever rams and goes down with it keeps the plane they had: no step on, no step back (Alan 2027-01-01).
+	local both = {}
 	for _, ram in early do
-		if self.step[ram.victim] and not table.find(golden, ram.victim) then self:_move(ram.victim, -Rules.NUMBERS.ram_back) end
+		if ram.killer and self.fell[ram.killer] and math.abs(ram.now - self.fell[ram.killer]) <= Rules.NUMBERS.both_seconds then both[ram.killer] = true end
+	end
+	-- All the steps back before all the steps on, so the order of two reports changes nothing.
+	for _, ram in early do
+		if self.step[ram.victim] and not both[ram.victim] and not table.find(golden, ram.victim) then self:_move(ram.victim, -Rules.NUMBERS.ram_back) end
 	end
 	for _, ram in early do
-		if self.step[ram.killer] then self:_fold(ram.killer) end
+		if self.step[ram.killer] and not both[ram.killer] then self:_fold(ram.killer) end
 	end
 	-- ponytail: two golden planes ramming each other head-on: whoever got to gold first wins
 	if #golden > 0 then

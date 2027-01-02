@@ -12,7 +12,7 @@ local ScreenCheck = {}
 
 local SKIP_GUIS = { MatchVignette = true, SkinsAhead = true, Chat = true, BubbleChat = true, Freecam = true, SafeArea = true, TouchGui = true, ScreenCheckProbe = true }
 -- Markers that follow things in the 3D world (aim, enemies, edge arrows) slide over everything by design: not pieces.
-local MOVING = { "^AimCircle", "^NoseDot", "^LeadPipper", "^LeadLine", "^TargetBracket", "^EnemyMarker", "Arrow$", "^WaitingApproach" }
+local MOVING = { "^AimCircle", "^NoseDot", "^LeadPipper", "^LeadLine", "^TargetBracket", "^EnemyMarker", "Arrow$", "^HomeSign" }
 -- So do a lesson's spotlight pieces, drawn around what they point at.
 local SPOTLIGHT = { Frame = true, Burst = true, BarFrame = true, TargetRing = true, Tag = true }
 local function moving(object)

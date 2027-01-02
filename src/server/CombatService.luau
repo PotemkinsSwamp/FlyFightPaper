@@ -263,6 +263,7 @@ function Service:fireAlternate(p,info,group,now)
  local index,nextAt=Rules.alternateMount(info.mounts,group,now,info.roundRobin[group],info.altAt[group] or 0)
  if index and self:fire(p,info.mounts[index],now) then info.roundRobin[group],info.altAt[group]=index,nextAt end
 end
+local LAST_LOCK=20 -- seconds the eraser remembers whom it had locked
 function Service:lock(p,info,now)
  local hasEraser=false
  for _,m in ipairs(info.mounts) do if m.weapon.homing then hasEraser=true end end
@@ -277,6 +278,8 @@ function Service:lock(p,info,now)
   return dot>math.cos(math.rad(degrees)) and self:visible(p.body.Position,target.body.Position) and dot or nil
  end
  local candidate=info.lockPilot and cone(info.lockPilot,Config.eraser_lock_keep_deg) and info.lockPilot or nil
+ -- In a crowd it goes back to whoever it had locked last, not to whoever flies nearest the nose (Alan 2027-01-01).
+ if not candidate and info.lastLock and now-info.lastLockAt<LAST_LOCK and cone(info.lastLock,Config.eraser_lock_cone_deg) then candidate=info.lastLock end
  if not candidate then
   local best=-1
   for _,list in {self.flight.pilots,self.cards} do
@@ -288,6 +291,7 @@ function Service:lock(p,info,now)
  end
  if info.lockPilot~=candidate then info.lockPilot=candidate;info.lockAt=now end
  local progress=candidate and math.clamp((now-info.lockAt)/Config.eraser_lock_seconds,0,1) or 0
+ if progress>=1 then info.lastLock,info.lastLockAt=candidate,now end
  p.model:SetAttribute("LockProgress",progress);p.model:SetAttribute("LockName",candidate and candidate.name or "")
  local lockLevel,lockPrestige,lockRank=Ranks.pilot(candidate);p.model:SetAttribute("LockLevel",candidate and lockLevel or nil);p.model:SetAttribute("LockRank",candidate and lockRank or nil);p.model:SetAttribute("LockPrestige",candidate and lockPrestige or nil)
  p.model:SetAttribute("LockTarget",candidate and candidate.id or "")

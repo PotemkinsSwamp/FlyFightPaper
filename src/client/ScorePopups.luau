@@ -31,6 +31,20 @@ local WORDS = {
 	target = { "TARGET", Color3.fromRGB(110, 225, 120) },
 	prop = { "", Color3.fromRGB(235, 235, 235) },
 	combo = { "COMBO", Color3.fromRGB(255, 110, 220) }, -- the chain's payout (MatchService:_payCombo)
+	-- The day's modes (the rules' `why`)
+	loose = { "KNOCKED LOOSE", Color3.fromRGB(255, 240, 200) },
+	cleared = { "OUT OF THE WAY", Color3.fromRGB(255, 240, 200) },
+	grabbed = { "SNATCHED!", Color3.fromRGB(255, 205, 40) },
+	saved = { "SAVED!", Color3.fromRGB(120, 200, 255) },
+	carried = { "ON THE RUN", Color3.fromRGB(255, 225, 90) },
+	escort = { "ESCORT", Color3.fromRGB(120, 200, 255) },
+	guarded = { "BODYGUARD", Color3.fromRGB(120, 200, 255) },
+	stopped = { "CAUGHT COPYING!", Color3.fromRGB(255, 140, 50) },
+	handed = { "HOMEWORK HANDED IN!", Color3.fromRGB(110, 225, 120) },
+	clean = { "STILL CLEAN", Color3.fromRGB(120, 200, 255) },
+	inked = { "INKED!", Color3.fromRGB(150, 130, 255) },
+	wiped = { "WIPED OUT!", Color3.fromRGB(255, 140, 50) },
+	spotless = { "SPOTLESS!", Color3.fromRGB(110, 225, 120) },
 }
 -- A fold's extras arrive just after it and join its row.
 local EXTRAS = { streak = true, revenge = true, first_fold = true, fold_at_distance = true, combo = true,

@@ -561,7 +561,7 @@ function Service:chooseTarget(p,b,now,zone)
    and not (zone and not nearZone(other.body.Position,zone,b.profile.objective_leash)) then
    local delta=other.body.Position-p.body.Position
    local score=delta.Magnitude+(chasers[other] or 0)*300*b.style.crowd_penalty_factor+(1-p.body.CFrame.LookVector:Dot(delta.Unit))*150
-    -(b.style.wounded_bonus+b.profile.steal_bonus)*(1-looks(other))
+    -(b.style.wounded_bonus+b.profile.steal_bonus)*(1-looks(other))-(self.day and self.day:prize(other) or 0)
    if score<best then best,target=score,other end
   end
  end
@@ -768,6 +768,8 @@ function Service:decide(p,b,now)
   if not p.model:GetAttribute("DeskAvailable") and (b.goal-position).Magnitude<75 then b.goal+=p.home.RightVector*(p.seat%2==0 and 140 or -140) end
  elseif b.recoverUntil and now<b.recoverUntil then
   b.mode="unstuck";b.goal=b.recoverGoal
+ elseif self.day and not p.area and not b.film and self.day:must(p,position) then
+  b.mode="objective";b.target=nil;b.goal=self.day:must(p,position)
  elseif lift<reserveNeeded or b.mode=="fan" and lift<p.stats.lift*.45 or (model:GetAttribute("Spitballs") or 0)>=2 then
   -- (Two or more spitballs stuck: they soak through, so off to a fan to dry, like a player.)
   if p.waitingPad then self.flight:clearLandingQueue(p) end
@@ -776,7 +778,7 @@ function Service:decide(p,b,now)
    b.goal=nearestFan.Position
    if p.fanInside[nearestFan.Name] then b.goal=nearestFan.Position+Vector3.new(nearestFan.Size.X/2+80,0,0) end
   end
- elseif not p.duel and p.model:GetAttribute("Health")<p.stats.health*b.style.repair_at_fraction then
+ elseif not p.duel and not p.noBoost and p.model:GetAttribute("Health")<p.stats.health*b.style.repair_at_fraction then -- (noBoost: it carries the homework, and its own desk would make it drop it)
   -- Land like a pilot: line up out in the room first, then fly straight down the runway through the ring.
   local ring=Landing.approach(p.home,Config.service);local rel=ring:PointToObjectSpace(position)
   local lined=rel.Z< -80 and math.abs(rel.X)<30 and math.abs(rel.Y)<40

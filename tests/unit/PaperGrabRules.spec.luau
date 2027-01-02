@@ -111,14 +111,16 @@ function Spec.run()
 		r:tick(7, { e = plane(at()), a = plane(at()) })
 		assert(kinds(r:take()) == "grabbed" and r.score.red == 2)
 	end)
-	test("paper grab: bots get the nearest ball, the nearest flying plane of each team chases it, and a ball can be moved", function()
+	test("paper grab: bots get the nearest ball, the two nearest flying planes of each team go for it, their own team's too, and a ball can be moved", function()
 		local r = match()
 		r:down("b", "a", 1, at(), false)
 		r:down("d", "c", 1, at(1000), false)
 		local first, second = r.balls[1].id, r.balls[2].id
 		assert(r:nearest("a", at(900)).id == second)
 		local who = r:chasers({ a = plane(at(100)), c = plane(at(10), nil, false), b = plane(at()), d = plane(at(900)) })
-		assert(who[first].red == "a" and who[first].blue == nil and who[second].red == "a" and who[second].blue == nil) -- b and d are down
+		assert(table.concat(who[first], ",") == "a" and table.concat(who[second], ",") == "a") -- b and d are down, c is at the desk
+		who = r:chasers({ a = plane(at(100)), c = plane(at(10)) })
+		assert(table.concat(who[first], ",") == "c,a" and table.concat(who[second], ",") == "a,c")
 		r:place(first, at(2000))
 		assert(r:nearest("a", at(2000)).id == first and r:snapshot(1).balls[1].x == 2000)
 	end)

@@ -1,16 +1,16 @@
 -- Last Plane Flying's rounds, lights and points (docs/plan/COME-BACK-TOMORROW-PLAN.md, "Last Plane Flying"). Everybody for themselves,
--- one life a round, three rounds always. Pure: the server flies it, the clock and the Random come in from outside.
+-- one life a round, two rounds always. Pure: the server flies it, the clock and the Random come in from outside.
 -- Phases: FIGHT -> SHOWN (slow motion) -> BREAK -> FIGHT ... and after the last round's SHOWN, OVER.
 local Rules = {}
 Rules.__index = Rules
 Rules.NUMBERS = table.freeze({
-	rounds = 3, -- always all of them
-	shown_seconds = 1, -- slow motion on the last plane
+	rounds = 2, -- always all of them (Alan 2027-01-01: two, a little longer)
+	shown_seconds = 6, -- the last plane is celebrated
 	break_seconds = 9, -- points and the 3-2-1
-	warning_seconds = 5, -- the chalk circle and arrow, before the light moves
-	lights_out_at = 60, -- seconds into the round: the light starts to shrink, everybody is outlined
-	overtime_at = 120, -- it has stopped shrinking; any hit takes a plane down, nobody heals
-	black_at = 150, -- the last light goes out
+	warning_seconds = 6, -- the chalk circle where the light will stand, before it moves
+	outline_at = 70, -- seconds into the round: everybody is outlined
+	overtime_at = 135, -- it has stopped shrinking; any hit takes a plane down, nobody heals
+	black_at = 175, -- the last light goes out
 	end_across = 450, -- studs across the last lit spot
 	dark_free_seconds = 2, -- a wide turn costs nothing
 	dark_damage = .05, -- share of full health a second in the dark ("slowly")
@@ -20,6 +20,14 @@ Rules.NUMBERS = table.freeze({
 	takedown_points = 2,
 })
 local N = Rules.NUMBERS
+-- The light closes in from the start, in steps with a rest between (Alan 2027-01-01: "grace periods to allow people to adjust and fight"):
+-- it moves from `from` to `to` (seconds into the round), and then stands `share` of the way to its end.
+Rules.STEPS = table.freeze({
+	{ from = 10, to = 25, share = 0.45 },
+	{ from = 40, to = 55, share = 0.68 },
+	{ from = 70, to = 85, share = 0.86 },
+	{ from = 100, to = 115, share = 1 },
+})
 
 -- options: { now, random, ids, room = { x, z } (its size, middle at 0,0), spots = { { x, z }, ... } (where a round's light may end) }
 function Rules.new(options)
@@ -88,12 +96,22 @@ function Rules:_time(now)
 	return if self.phase == "FIGHT" then now - self.startedAt else nil
 end
 
--- The lit circle on the floor plan, t seconds into a round (nil: between rounds). It covers the whole room, then moves and shrinks evenly
--- onto the end spot. Every screen draws it from this too.
+-- The lit circle on the floor plan, t seconds into a round (nil: between rounds). It covers the whole room, then moves and shrinks step by
+-- step onto the end spot. Every screen draws it from this too.
 function Rules.lightAt(t, spot, room)
 	if t and t >= N.black_at then return { x = spot.x, z = spot.z, radius = 0 } end
-	local share = t and math.clamp((t - N.lights_out_at) / (N.overtime_at - N.lights_out_at), 0, 1) or 0
+	local share = 0
+	for _, step in Rules.STEPS do
+		if t and t > step.from then share += (step.share - share) * math.min(1, (t - step.from) / (step.to - step.from)) end
+	end
 	return { x = spot.x * share, z = spot.z * share, radius = math.sqrt(room.x ^ 2 + room.z ^ 2) / 2 * (1 - share) + N.end_across / 2 * share }
+end
+-- Where it will stand after the step that is coming or under way, from the warning on; nil while it rests. And is it moving already?
+function Rules.comingAt(t, spot, room)
+	for _, step in Rules.STEPS do
+		if t and t >= step.from - N.warning_seconds and t < step.to then return Rules.lightAt(step.to, spot, room), t >= step.from end
+	end
+	return nil
 end
 function Rules:light(now) return Rules.lightAt(self:_time(now), self.spot, self.room) end
 
@@ -119,14 +137,7 @@ end
 
 function Rules:outlined(now)
 	local t = self:_time(now)
-	return t ~= nil and t >= N.lights_out_at
-end
-
--- true, x, z of where the light goes, just before it starts to move.
-function Rules:warning(now)
-	local t = self:_time(now)
-	if t and t >= N.lights_out_at - N.warning_seconds and t < N.lights_out_at then return true, self.spot.x, self.spot.z end
-	return false
+	return t ~= nil and t >= N.outline_at
 end
 
 function Rules:waiting(id)
@@ -224,7 +235,11 @@ function Rules:snapshot(now)
 	end
 	local step, t = 0, self:_time(now)
 	if t then
-		for _, at in { N.lights_out_at, N.overtime_at, N.black_at } do
+		-- (the clock: until the light moves, then until it stands still)
+		local times = {}
+		for _, move in Rules.STEPS do table.insert(times, move.from);table.insert(times, move.to) end
+		table.insert(times, N.overtime_at);table.insert(times, N.black_at)
+		for _, at in times do
 			if t < at then step = at - t;break end
 		end
 	end

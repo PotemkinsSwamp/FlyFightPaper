@@ -13,12 +13,12 @@ Rules.NUMBERS = table.freeze({
 	just_hit_seconds = 5,
 	back_after_handin_seconds = 3,
 	dropped_seconds = 15, -- untouched this long, it goes back to the middle
-	top_speed = 116, -- nobody carries as if faster than a standard plane
-	speed_factor = .85, -- the banner's share of that
+	way_speed = 98.6, -- studs of the way home that count as one second of it
+	speed_factor = .93, -- the banner slows its plane to this share of its own speed (Alan 2027-01-01: .85 and a cap felt "like it's dragging me")
 	boost = false, -- no Boost while carrying
-	guards = 2, hunters = 3, grabbers = 2, -- bots: guards and hunters while carried, grabbers a team when nobody has it
+	guards = 2, hunters = 4, grabbers = 3, -- bots: guards and hunters while carried, grabbers a team when nobody has it
 	handin_points = 300,
-	carry_points = 10, -- for every second of the way at the carrier's top speed (by distance: flying slowly pays no more)
+	carry_points = 10, -- for every second of the way (by distance: flying slowly pays no more)
 	near_points = 4, -- the same way, for a guard
 	guard_points = 150, -- a takedown while near the carrier, or of somebody who just hit them
 	stop_points = 150, -- taking down the enemy's carrier
@@ -40,7 +40,7 @@ end
 function Rules.new(options)
 	local self = setmetatable({ middle = options.middle, desks = options.desks, state = "MIDDLE", endsAt = options.now + N.match_seconds,
 		tickedAt = options.now, ids = {}, team = {}, score = {}, reached = {}, seen = {}, hurt = {}, events = {},
-		handed = { red = 0, blue = 0 }, sum = { red = 0, blue = 0 }, best = {} }, Rules)
+		handed = { red = 0, blue = 0 }, sum = { red = 0, blue = 0 }, best = {}, why = {} }, Rules)
 	self:_resetBest()
 	for _, id in options.ids do self:enter(id, options.teams[id], options.now) end
 	return self
@@ -66,7 +66,9 @@ function Rules:_emit(kind, fields)
 	table.insert(self.events, event)
 end
 
-function Rules:_give(id, points, now)
+-- why: what the points were for, read by the screens' pop-up (DayModes takes it); the trickle for the way never covers a real one.
+function Rules:_give(id, points, now, why)
+	if why ~= "carried" and why ~= "escort" or not self.why[id] then self.why[id] = why end
 	self.score[id] += points
 	self.sum[self.team[id]] += points
 	self.reached[id] = now
@@ -95,7 +97,7 @@ end
 function Rules:carrier() return self.holder end
 
 -- The carrier's top speed.
-function Rules:speed(ownSpeed) return math.min(ownSpeed, N.top_speed) * N.speed_factor end
+function Rules:speed(ownSpeed) return ownSpeed * N.speed_factor end
 
 -- Where the homework is.
 function Rules:spot()
@@ -111,20 +113,20 @@ function Rules:down(victim, killer, now, position)
 	if self.over or not self.team[victim] then return end
 	local team = self.team[killer]
 	if team and team ~= self.team[victim] then
-		local carrier, points = self.holder, N.takedown_points
+		local carrier, points, why = self.holder, N.takedown_points, "cleared"
 		if victim == carrier then
-			points = N.stop_points
+			points, why = N.stop_points, "stopped"
 			self:_emit("stopped", { id = killer, victim = victim })
 		elseif killer ~= carrier then -- ponytail: the carrier is not its own guard; its takedowns are ordinary ones
 			local hurt, at = self.hurt[victim], self.seen[killer]
 			local near = carrier and self.team[carrier] == team and at and self.seen[carrier]
 				and (at - self.seen[carrier]).Magnitude <= N.near_studs
 			if near or hurt and now - hurt <= N.just_hit_seconds then
-				points = N.guard_points
+				points, why = N.guard_points, "guarded"
 				self:_emit("guarded", { id = killer, victim = victim })
 			end
 		end
-		self:_give(killer, points, now)
+		self:_give(killer, points, now, why)
 	end
 	self.hurt[victim] = nil
 	if victim == self.holder then self:_drop(position, now) end
@@ -150,28 +152,30 @@ function Rules:tick(now, planes)
 	if self.state == "CARRIED" then
 		local id = self.holder
 		local team, plane = self.team[id], planes[id]
-		if plane and plane.flying then
+		if plane and not plane.flying then -- at a desk with it: it stays outside (Alan 2027-01-01: nobody hides with it in their hangar)
+			self:_drop(plane.last or plane.position, now)
+		elseif plane then
 			-- Pays only while closer to the desk than it has been since the middle, or friends would fly circles with it.
 			local closer, way = {}, 0
 			for _, side in TEAMS do
 				local distance = (self.desks[side] - plane.position).Magnitude
 				closer[side] = distance < self.best[side]
-				if side == team and closer[side] then way = (self.best[side] - distance) / (N.top_speed * N.speed_factor) end
+				if side == team and closer[side] then way = (self.best[side] - distance) / N.way_speed end
 				if closer[side] then self.best[side] = distance end
 			end
 			if closer[team] then
-				self:_give(id, N.carry_points * way, now)
+				self:_give(id, N.carry_points * way, now, "carried")
 				for _, other in self.ids do
 					local guard = planes[other]
 					if other ~= id and self.team[other] == team and guard and guard.flying
 						and (guard.position - plane.position).Magnitude <= N.near_studs then
-						self:_give(other, N.near_points * way, now)
+						self:_give(other, N.near_points * way, now, "escort")
 					end
 				end
 			end
 			if passes(plane.last, plane.position, self.desks[team]) <= N.desk_studs then
 				self.handed[team] += 1
-				self:_give(id, N.handin_points, now)
+				self:_give(id, N.handin_points, now, "handed")
 				self:_middle()
 				self.backAt = now + N.back_after_handin_seconds
 				self:_emit("handed", { id = id, team = team, score = self.handed[team] })

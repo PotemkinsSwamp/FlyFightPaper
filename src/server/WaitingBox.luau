@@ -5,7 +5,7 @@
 local Players=game:GetService("Players")
 local Run=game:GetService("RunService")
 local Box={}
-local FLOOR,WIDE,DEEP,HIGH=790,260,120,90 -- the floor's top and the room inside, studs
+local FLOOR,WIDE,DEEP,HIGH=790,560,280,130 -- the floor's top and the room inside, studs
 local TALL,WALK,JUMP=20,40,10 -- a person's height up there, and how fast and high they go
 
 local function part(parent,name,size,at,colour,see)
@@ -22,7 +22,7 @@ local function build()
  local function pane(name,size,at,see,shine)
   local p=part(box,name,size,at,glass,see);p.Reflectance=shine;p:SetAttribute("Shine",shine)
  end
- pane("Floor",Vector3.new(WIDE,2,DEEP),Vector3.new(0,FLOOR-1,0),.85,.2)
+ pane("Floor",Vector3.new(WIDE,2,DEEP),Vector3.new(0,FLOOR-1,0),.5,.2)
  pane("Roof",Vector3.new(WIDE,2,DEEP),Vector3.new(0,FLOOR+HIGH+1,0),.96,.05)
  for _,side in {-1,1} do
   pane("Wall",Vector3.new(2,HIGH,DEEP),Vector3.new(side*(WIDE/2+1),middle,0),.93,.08)
@@ -38,6 +38,9 @@ local function build()
    edge(Vector3.new(.5,HIGH,.5),Vector3.new(a*WIDE/2,middle,b*DEEP/2))
   end
  end
+ -- White lines across the floor: you see what you stand on (Alan 2027-01-01: it looked like floating).
+ for x=-WIDE/2+40,WIDE/2-40,40 do edge(Vector3.new(.8,.2,DEEP),Vector3.new(x,FLOOR,0)) end
+ for z=-DEEP/2+40,DEEP/2-40,40 do edge(Vector3.new(WIDE,.2,.8),Vector3.new(0,FLOOR,z)) end
  box.Parent=workspace
  return box
 end
@@ -92,10 +95,9 @@ function Box.start(day)
     local root=assert(character:WaitForChild("HumanoidRootPart",5),"no root")
     Run.Heartbeat:Wait() -- (joints settle before the measure)
     local top,bottom=span(character,root)
-    character:ScaleTo(character:GetScale()*TALL/math.max(1,top-bottom))
-    if humanoid.RigType==Enum.HumanoidRigType.R15 then
-     local _,feet=span(character,root);humanoid.HipHeight=root.Position.Y-root.Size.Y/2-feet
-    end
+    -- The hips grow with the rest. (Measured off the feet until 2027-01-01: a limb not yet in place made them far too high, and Alan hung in the air, falling.)
+    local hips,grow=humanoid.HipHeight,TALL/math.max(1,top-bottom)
+    character:ScaleTo(character:GetScale()*grow);humanoid.HipHeight=hips*grow
     humanoid.WalkSpeed,humanoid.UseJumpPower,humanoid.JumpHeight=WALK,false,JUMP
     humanoid.NameDisplayDistance,humanoid.HealthDisplayType=400,Enum.HumanoidHealthDisplayType.AlwaysOff
     character:PivotTo(CFrame.new(spot()))

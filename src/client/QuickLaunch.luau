@@ -16,6 +16,7 @@ local ScreenFit = require(script.Parent.ScreenFit)
 local Audio = require(script.Parent.Audio)
 local Hand = require(script.Parent.Hand)
 local Guide = require(script.Parent.Guide)
+local DayState = require(script.Parent.DayState)
 
 local BOTTOM, GAP = 14, 22 -- the row's place above the screen's edge, and between the two
 local POP, DEAF = 0.18, 0.15 -- seconds: their pop-in; taps this soon after don't count (a thumb was still on its way)
@@ -45,10 +46,15 @@ Quick.sheet = false
 
 Quick.watching = function() return false end -- the fold cam sets it: somebody beat you, and you watch them
 
+-- Out of Last Plane Flying's round: no going back up, so one button takes you to the glass box (Alan 2027-01-01: "not one to leave the fold cam").
+local function boxed() local view = DayState.view; return view ~= nil and view.mode == "LAST" and not view.over end
+Quick.gone = function() end -- the fold cam sets it: the box was asked for, the watching ends
+
 local player = Players.LocalPlayer
 -- The row's width and height in 1080p sizes, for this screen.
 function Quick.size()
 	local s = SIZES[PaperUI.isPhone() and "phone" or "pc"]
+	if boxed() then return s.launch.X, s.launch.Y end
 	return s.launch.X + GAP + s.hangar.X + (offered() and s.course.X + GAP or 0), s.launch.Y
 end
 
@@ -103,6 +109,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		if name == "course" then Audio.opened("paper"); Quick.startCourse(); return end
 		Audio.play(name == "hangar" and "service" or "reactFly")
 		action:FireServer(name)
+		if boxed() then Quick.gone() end
 	end
 	Input.InputBegan:Connect(function(input, taken)
 		if taken or not since or Root:GetAttribute("HangarBreak") then return end -- (at the desk the desk has the keys: DeskHangar)
@@ -151,7 +158,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 	local function draw()
 		local phone, keys = PaperUI.isPhone(), Input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 		local rest = Root:GetAttribute("HangarBreak") == true
-		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches), tostring(offered()), tostring(rest), tostring(Quick.keen), tostring(waiting) }, " ")
+		local key = table.concat({ tostring(phone), tostring(keys), tostring(matches), tostring(offered()), tostring(boxed()), tostring(rest), tostring(Quick.keen), tostring(waiting) }, " ")
 		if key == drawn then return end
 		drawn, taking, pointer = key, nil, nil
 		for _, child in row:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
@@ -159,6 +166,11 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		if rest then drawBreak(s, phone, keys); return end
 		local w, h = Quick.size()
 		row.Size = UDim2.fromOffset(w, h)
+		if boxed() then
+			local box = PaperUI.button(row, "Launch", Assets.mainmenu.strip.yellow, "Glass box", 0, 0, s.launch.X, s.launch.Y, -1, function() press("again") end, math.round(s.launch.Y * 0.56))
+			if keys then tag(box, "Space", s.launch.X - 130, 150, 3) end
+			return
+		end
 		local from = offered() and s.course.X + GAP or 0
 		if from > 0 then
 			local course = PaperUI.button(row, "Course", Assets.mainmenu.strip.green, "Crash Course", 0, (h - s.course.Y) / 2, s.course.X, s.course.Y, -1, function() press("course") end, math.round(s.course.Y * 0.5))
@@ -185,6 +197,7 @@ function Quick.start(getPlane, fly) -- `fly`: throw the plane from the desk
 		local plane = getPlane()
 		local from = plane and plane.Parent and plane:GetAttribute("State") == "DESTROYED" and plane:GetAttribute("LaunchFrom")
 		local on = from and workspace:GetServerTimeNow() >= from and not Root:GetAttribute("WinnersMoment") and not Root:GetAttribute("OverlayOpen")
+			and not (boxed() and (DayState.view.phase ~= "FIGHT" or player.Character or Root:GetAttribute("InBox"))) and not Root:GetAttribute("Cutscene")
 			and not Quick.busy() and not (pressed == plane and os.clock() - asked < AGAIN)
 			or Root:GetAttribute("HangarBreak") and plane and plane:GetAttribute("State") == "DESK" and not Root:GetAttribute("OverlayOpen") and not Root:GetAttribute("Showroom")
 				and not Quick.sheet

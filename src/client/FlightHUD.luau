@@ -61,9 +61,19 @@ function HUD.start(getPlane, action)
 	local noseDot = reticle("NoseDot", 10, true)
 	noseDot.BackgroundColor3 = NOSE
 	-- Eraser seeker: any enemy inside this circle (and in range) starts locking; a box on it shrinks and turns red.
-	local seeker = reticle("EraserSeeker", 100, false, Crayon.ring)
-	seeker.UIStroke.Transparency, seeker.UIStroke.Thickness = 0.55, 1.5
-	tint(seeker, Color3.fromRGB(255, 140, 170), 0.6)
+	-- Four corners, like a camera's finder (Alan 2027-01-01: "I don't like the eraser ring"; picture .planning/modes-fix/marks/marks.png).
+	local seeker = reticle("EraserSeeker", 100, false)
+	seeker.UIStroke.Enabled = false
+	for i = 0, 3 do
+		local x, y = i % 2, i // 2
+		for _, size in { UDim2.new(0.2, 0, 0, 4), UDim2.new(0, 4, 0.2, 0) } do
+			local bar = Instance.new("Frame")
+			bar.Name, bar.AnchorPoint, bar.Position, bar.Size = "Corner", Vector2.new(x, y), UDim2.fromScale(x, y), size
+			bar.BackgroundColor3, bar.BackgroundTransparency, bar.BorderSizePixel, bar.Parent = Color3.fromRGB(255, 150, 180), 0.15, 0, seeker
+			local edge = Instance.new("UIStroke")
+			edge.Color, edge.Thickness, edge.Transparency, edge.Parent = Color3.fromRGB(70, 20, 35), 1, 0.45, bar
+		end
+	end
 	local lockBox = reticle("LockBox", 60, false, Crayon.bracket)
 	lockBox.UICorner:Destroy()
 	local FlightState = require(script.Parent.FlightController).state
@@ -402,9 +412,6 @@ local PaperUI = require(script.Parent.PaperUI)
 			pin.Image = mine and UIArt.hud.pinBlue or UIArt.hud.pinRed
 		end)
 	end
-	-- Over the landing pad while you wait for it.
-	local holding = note(gui, "WaitingApproach", UIArt.hud.notebook, 230, 84, 0, 28)
-	holding.AnchorPoint = Vector2.new(0.5, 0.5)
 	local alarm = scribble("LockAlarm", Color3.fromRGB(255, 60, 40))
 	-- Crayon colours for the round strip's words.
 	local function crayon(text, hex) return string.format('<font color="#%s">%s</font>', hex, text) end
@@ -594,6 +601,13 @@ local PaperUI = require(script.Parent.PaperUI)
 	local PHONE = { pic = 44, strip = 52, cellW = 24, cellH = 26, step = 26, wordsH = 44, valueW = 74, valueAt = 108, nameAt = 80 }
 	local barsTouch = panel("BarsTouch", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -6), UDim2.fromOffset(586, 164))
 	local touchRows = { health = bar(barsTouch, "Health", 112, 212, 586, nil, PHONE), lift = bar(barsTouch, "Lift", 56, 212, 586, nil, PHONE), boost = bar(barsTouch, "Boost", 0, 212, 586, nil, PHONE) }
+	-- Gold Rush: your next plane, over those bars; on a phone under the Menu button, at the left.
+	local nextTouch = panel("NextPlane", Vector2.new(0, 0), UDim2.new(0, 14, 0.2, 0), UDim2.fromOffset(520, 164))
+	do
+		local over = Instance.new("Frame")
+		over.Name, over.BackgroundTransparency, over.Position, over.Size, over.Parent = "NextPlane", 1, UDim2.fromOffset(0, -178), UDim2.fromOffset(520, 164), left
+		require(script.Parent.NextPlane).start(over, nextTouch)
+	end
 	-- Under the middle of the view while the brake (Space) or a phone's speed matching is slowing the plane: the game's
 	-- crayon words, no paper (Alan 2026-11-11: white words didn't match; a notebook strip behind them, he didn't like).
 	local slowTag = PaperUI.loud(PaperUI.words(panel("Slow", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.66), UDim2.fromOffset(520, 66)), "SlowTag", "", 0, 0, 520, 66, 36))
@@ -1074,14 +1088,6 @@ local PaperUI = require(script.Parent.PaperUI)
 		local state = plane:GetAttribute("State")
 		danger.Visible = state == "FLYING" and (plane:GetAttribute("Health") or 0) < (plane:GetAttribute("OriginalHealth") or plane:GetAttribute("MaxHealth") or 1) * 0.3
 		danger.ImageTransparency = 0.35 + 0.25 * math.sin(os.clock() * 8)
-		local waitPosition=plane:GetAttribute("HoldingPosition")
-		holding.Visible=waitPosition~=nil and state=="FLYING"
-		if holding.Visible then
-			local camera=workspace.CurrentCamera;local point,visible=camera:WorldToViewportPoint(waitPosition);local size=camera.ViewportSize
-			if visible then holding.Position=UDim2.fromOffset(math.clamp(point.X,75,math.max(75,size.X-75)),math.clamp(point.Y,165,math.max(165,size.Y-175)))
-			else holding.Position=UDim2.new(.5,camera.CFrame:PointToObjectSpace(waitPosition).X<0 and -290 or 290,.5,0) end
-			holding.Words.Text=plane:GetAttribute("DeskAvailable") and "PAD OPEN\nApproach ring" or "WAIT HERE\nPosition "..tostring(plane:GetAttribute("DeskQueuePosition") or 1)
-		end
 		-- The top note shows only real news (the controls are taught by the tutorial, not a standing note).
 		-- In flight a note fades after 4 seconds; at the desk or when shot down it stays.
 		local message = plane:GetAttribute("Message") or ""
@@ -1101,7 +1107,7 @@ local PaperUI = require(script.Parent.PaperUI)
 		end
 		local touchNow = Touch.active()
 		local pinned = plane:GetAttribute("Pinned") -- the Range: nothing hurts you and Lift never runs out
-		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned and state ~= "DESTROYED" -- (down: Launch and Hangar stand there)
+		left.Visible, barsTouch.Visible = not touchNow and not pinned, touchNow and not pinned and state ~= "DESTROYED";nextTouch.Visible = barsTouch.Visible -- (down: Launch and Hangar stand there)
 		listen(plane)
 		draw.health(plane)
 		draw.lift(plane)

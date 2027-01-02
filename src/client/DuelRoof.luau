@@ -76,6 +76,7 @@ local function flutter(s, dt)
 		end
 	end
 end
+Roof.burst, Roof.flutter = burst, flutter -- (LastShot throws the same scraps: `s` is { scraps = {}, set = a folder })
 -- A knock for the camera: how hard (1: the landing) and how far the lens punches in (degrees).
 local function knock(s, hard, punch) s.knock = { at = os.clock(), hard = hard, punch = punch } end
 

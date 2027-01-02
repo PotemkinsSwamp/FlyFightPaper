@@ -4,6 +4,8 @@ local RunService = game:GetService("RunService")
 
 local InView = require(game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper").Shared.InView)
 
+local DayState = require(script.Parent.DayState)
+
 local RING_TURNS_PER_SECOND = 0.05
 local HOVER_BOB, HOVER_SWAY, HOVER_JITTER, HOVER_TILT = 1.2, 0.6, 0.15, math.rad(2) -- studs, studs, studs, radians
 local CHASE_STUDS_PER_SECOND = 120 -- how fast the blink runs down the runway
@@ -25,7 +27,7 @@ function DeskPieces.start(watch)
 		for _, placed in pairs(rings) do best = math.min(best, (placed.Position - tip.Position).Magnitude) end
 		return best / CHASE_STUDS_PER_SECOND
 	end
-	local refresh = 0
+	local refresh, hidden = 0, false
 	local parts, frames = {}, {}
 	RunService.RenderStepped:Connect(function(dt)
 		local now = os.clock()
@@ -45,6 +47,14 @@ function DeskPieces.start(watch)
 		refresh += dt
 		if refresh < 0.05 then return end
 		refresh = 0
+		-- Steal the Homework: the free desks are the teams' forts, nobody lands there, so their rings are away.
+		local forts = DayState.mode() == "HOMEWORK"
+		if forts ~= hidden then
+			hidden = forts
+			for part, placed in pairs(rings) do
+				if math.abs(placed.Position.X) > 1000 and math.abs(placed.Position.Z) < 300 then part.LocalTransparencyModifier = forts and 1 or 0 end
+			end
+		end
 		for tip, delay in pairs(tips) do
 			if not delay then delay = delayFor(tip); tips[tip] = delay end
 			-- Lit for a short moment as the chase passes; dim (not gone) the rest of the time.

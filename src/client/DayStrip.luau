@@ -16,6 +16,8 @@ local DayStrip = { State = DayState, NAMES = { CONTROL = "AIRSPACE", FFA = "FREE
 	GRAB = "PAPER GRAB", INK = "INK SPILL", HOMEWORK = "STEAL THE HOMEWORK", GOLD = "GOLD RUSH", LAST = "LAST PLANE FLYING", BLIMP = "BLIMP BATTLE" } }
 
 local NOTE_SECONDS = 2.5
+local WRONG_SECONDS = 2 -- carrying the homework away from your fort this long: "Wrong way!"
+local NOTES = { ["Wrong way!"] = "wrong", ["Into the light!"] = "light", ["The dark is coming!"] = "light soon" }
 local NEAR_BALL = 250 -- studs: "Collect the paper!" ponytail: picked without a Play, tune there
 local ICON, TEXT = 64, 48
 local TEAM = { ["team:1"] = "red", ["team:2"] = "blue" }
@@ -25,6 +27,7 @@ local frame, note, noteWords, noteBulb, noteArrow, relay
 local built, items, update, total -- the mode drawn, its pieces left to right, what writes them, their width
 local live, loop, cardMode = false, nil, nil
 local said, saidRound, noteUntil, noteKey, carried, wasGold = {}, nil, 0, nil, nil, false
+local away, red = nil, false -- since when it flies the wrong way; is the note on red paper
 
 local function on() return live and DayState.view ~= nil and update ~= nil end
 function DayStrip.width() return on() and total or nil end
@@ -170,7 +173,7 @@ function BUILD.LAST()
 	local left = slot(56)
 	icon("bulb")
 	local time = slot(110)
-	local rounds = dots(3, GOLD)
+	local rounds = dots(LastPlane.NUMBERS.rounds, GOLD)
 	return function(view)
 		write(left, view.left)
 		tick(time, view.stepAt)
@@ -196,17 +199,18 @@ local function fitNote()
 	noteWords.Position, noteWords.Size = UDim2.fromOffset(38 + bulb, 0), UDim2.fromOffset(wide - 76 - bulb - arrow, high)
 	noteBulb.Position = UDim2.fromOffset(32, (high - 62) / 2)
 	noteArrow.Position = UDim2.fromOffset(wide - 68, high / 2)
-	if note.Size.X.Offset == wide and note.Size.Y.Offset == high then return end
+	if note.Size.X.Offset == wide and note.Size.Y.Offset == high and red == (noteKey == "wrong") then return end
+	red = noteKey == "wrong"
 	note.Size = UDim2.fromOffset(wide, high)
 	note:SetAttribute("Paper", nil) -- (dress lays it again for the new shape)
-	dress(note, built == "INK" and "paleBlue" or "row", 1)
+	dress(note, noteKey == "wrong" and "red" or built == "INK" and "paleBlue" or "row", 1)
 end
 
 local function say(text, key, big)
 	if noteKey == key then return end
 	noteKey = key
 	noteWords.Text, noteWords.TextSize = text, big and 56 or 42
-	noteBulb.Visible, noteArrow.Visible = key == "light", key == "light"
+	noteBulb.Visible, noteArrow.Visible = key == "light" or key == "light soon", key == "light" or key == "light soon" or key == "wrong"
 	fitNote()
 end
 local function timed(text, key, big)
@@ -219,7 +223,7 @@ local function once(key, text, big)
 	timed(text, key, big)
 end
 
--- What matters now. Returns true while "Into the light!" should stand.
+-- What matters now. Returns the words that should stand while it lasts, and the way their arrow points.
 local function news(view, plane)
 	local body = plane and plane:FindFirstChild("Root")
 	local flying = body ~= nil and plane:GetAttribute("State") == "FLYING"
@@ -232,12 +236,18 @@ local function news(view, plane)
 				if ball.team ~= team and (body.Position - Vector3.new(ball.x, ball.y, ball.z)).Magnitude < NEAR_BALL then once("ball", "Collect the paper!") end
 			end
 		end
+	elseif view.mode == "INK" and view.phase == "PAUSE" then
+		once("pause", view.clean == 0 and "Round over! Everybody is inked" or "Round over! Still clean: " .. view.clean, true)
 	elseif view.mode == "INK" and view.phase == "ROUND" then
+		if not said.round then once("round", view.round > 1 and "Round " .. view.round .. ": everybody is clean again!" or "One plane has the ink!", true) end
 		if view.clean == 1 and view.outlined[1] then
-			if not said.lastClean then once("lastClean", view.outlined[1] == me and "LAST CLEAN PLANE" or "LAST CLEAN PLANE: " .. cut(DayState.name(view.outlined[1])), true) end
+			if not said.lastClean then once("lastClean", view.outlined[1] == me and "YOU ARE THE LAST CLEAN PLANE!" or "ONE CLEAN PLANE LEFT: " .. cut(DayState.name(view.outlined[1])), true) end
 		end
-		if flying then
-			if table.find(view.inky, me) then once("inky", "Ink them all!") else once("clean", "Stay clean!") end
+		if flying and not table.find(view.inky, me) then said.wasClean = true end
+		if flying and os.clock() >= noteUntil then
+			if not table.find(view.inky, me) then once("clean", "Stay clean!")
+			elseif said.wasClean then once("inky", "You are inked! Now ink the others", true)
+			else once("inky", "You have the ink! Ink them all", true) end
 		end
 	elseif view.mode == "HOMEWORK" then
 		if view.overtime then once("overtime", "Overtime!") end
@@ -246,6 +256,14 @@ local function news(view, plane)
 		elseif flying and carried ~= view.carrier then
 			carried = view.carrier
 			timed(view.carrier == me and "Fly it home!" or view.team == TEAM[plane:GetAttribute("Team")] and "Guard it!" or "Stop them!")
+			away = nil
+		end
+		-- Carrying it and flying away from your own fort for a while: say so, with an arrow (Alan 2027-01-01).
+		if flying and view.carrier == me and view.desks[view.team] then
+			local desk = view.desks[view.team]
+			local to = (Vector3.new(desk[1], desk[2], desk[3]) - body.Position) * Vector3.new(1, 0, 1)
+			if to.Magnitude < 250 or body.CFrame.LookVector:Dot(to.Unit) > -0.2 then away = nil else away = away or os.clock() end
+			if away and os.clock() - away > WRONG_SECONDS then return "Wrong way!", to end
 		end
 	elseif view.mode == "GOLD" then
 		if DayState.left(view.bellAt) == 0 then once("bell", "School's out! Ram to win!") end
@@ -256,22 +274,23 @@ local function news(view, plane)
 		end
 	elseif view.mode == "LAST" then
 		if view.phase ~= "FIGHT" then
-			local winner = view.flying[1]
-			if winner and not said.won then once("won", "Last plane flying! " .. cut(DayState.name(winner)), true) end
-			return false
+			return -- (LastShot celebrates the last plane)
 		end
 		local t = workspace:GetServerTimeNow() - view.startedAt
 		if flying and t >= LastPlane.NUMBERS.overtime_at then once("oneHit", "One hit!") end
-		if not flying or t < LastPlane.NUMBERS.lights_out_at or not table.find(view.flying, me) then return false end
-		local light = LastPlane.lightAt(t, view.light, { x = World.width_studs, z = World.depth_studs })
+		if not flying or not table.find(view.flying, me) then return end
+		if t < 3 then once("oneLife", "One life! Stay in the light") end
+		local room = { x = World.width_studs, z = World.depth_studs }
+		local light = LastPlane.lightAt(t, view.light, room)
+		local coming, moving = LastPlane.comingAt(t, view.light, room)
+		if coming and not moving and (coming.x - body.Position.X) ^ 2 + (coming.z - body.Position.Z) ^ 2 > coming.radius ^ 2 then
+			return "The dark is coming!", Vector3.new(coming.x - body.Position.X, 0, coming.z - body.Position.Z)
+		end
 		local x, z = light.x - body.Position.X, light.z - body.Position.Z
-		if light.radius == 0 or x * x + z * z <= light.radius ^ 2 then return false end
-		-- The arrow: up is straight ahead (the crayon arrow is drawn pointing right).
-		local to = workspace.CurrentCamera.CFrame:VectorToObjectSpace(Vector3.new(x, 0, z))
-		noteArrow.Rotation = math.deg(math.atan2(to.X, -to.Z)) - 90
-		return true
+		if light.radius == 0 or x * x + z * z <= light.radius ^ 2 then return end
+		return "Into the light!", Vector3.new(x, 0, z)
 	end
-	return false
+	return
 end
 
 local skip = false
@@ -283,10 +302,14 @@ local function step()
 	if not view or view.mode ~= built then return end -- (gone, and `refresh` not yet told)
 	update(view)
 	local plane = DayState.plane(DayState.me)
-	local outside = news(view, plane)
+	local stands, way = news(view, plane)
+	if way then -- (up is straight ahead; the crayon arrow is drawn pointing right)
+		local to = workspace.CurrentCamera.CFrame:VectorToObjectSpace(way)
+		noteArrow.Rotation = math.deg(math.atan2(to.X, -to.Z)) - 90
+	end
 	local timedUp = os.clock() < noteUntil
 	if not timedUp then
-		if outside then say("Into the light!", "light")
+		if stands then say(stands, NOTES[stands], stands == "Wrong way!")
 		elseif view.mode == "LAST" and view.phase == "BREAK" then
 			say("Round " .. view.round + 1 .. " next. You have " .. (view.points and view.points[DayState.me] or 0) .. " points", "break")
 		else noteKey = nil end

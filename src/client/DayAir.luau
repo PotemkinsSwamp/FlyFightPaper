@@ -109,6 +109,25 @@ local function thread(part, a, b)
 	move(part, CFrame.lookAt((a + b) / 2, a))
 end
 
+-- Balls on a string: each keeps its own way, so they swing wide in a turn and run up when the plane brakes; the air slows them, they hang a
+-- little, and the string never gets longer than `space` nor shorter than half of it.
+local AIR, HANG = 0.75, 9 -- share of its speed a ball loses in a second, and its pull down (studs/s2)
+local function swing(points, speeds, count, lead, back, space, dt)
+	if dt <= 0 then return end
+	dt = math.min(dt, 1 / 20)
+	for i = 1, count do
+		local prev = i == 1 and lead or points[i - 1]
+		local was = points[i] or prev + back * space * 0.2 -- (they string out as they come)
+		local speed = (speeds[i] or Vector3.zero) * math.exp(-AIR * dt) - Vector3.yAxis * HANG * dt
+		local way = was + speed * dt - prev
+		local far = way.Magnitude
+		local at = prev + (far > 1e-3 and way / far or back) * math.clamp(far, points[i] and space * 0.5 or 0, space)
+		points[i], speeds[i] = at, (at - was) / dt
+	end
+	for i = count + 1, #points do points[i], speeds[i] = nil, nil end
+end
+DayAir.swing = swing
+
 -- GRAB ---------------------------------------------------------------------------------------------------------------
 
 local function newBall(info, view)
@@ -199,7 +218,7 @@ local function stepBalls(now, half)
 end
 
 local function newString(id, view)
-	local s = { folder = make("Folder", nil, { Name = id }), balls = {}, lines = {}, points = {}, shown = MOST }
+	local s = { folder = make("Folder", nil, { Name = id }), balls = {}, lines = {}, points = {}, speeds = {}, shown = MOST }
 	local carried = view.teams[id] == "red" and BLUE or RED -- the balls on a string are the other team's
 	for i = 1, MOST do
 		s.lines[i] = piece(s.folder, Vector3.new(0.18, 0.18, SPACE), WHITE)
@@ -215,14 +234,15 @@ local function stepStrings(dt)
 		local n = model and model:GetAttribute("Strung")
 		local body = n and model:FindFirstChild("Root")
 		local state = body and model:GetAttribute("State")
-		local show = body and state ~= "DESK" and state ~= "DESTROYED" and (not low or (body.Position - eye).Magnitude < STRING_FAR)
+		-- (not before the plane has left the hand: they flew off ahead of the throw, Alan 2027-01-01)
+		local show = body and (state == "FLYING" or state == "LANDING") and (not low or (body.Position - eye).Magnitude < STRING_FAR)
 		local s = strings[id]
 		if not show then
-			if s and s.folder.Parent then s.folder.Parent = nil; table.clear(s.points) end
+			if s and s.folder.Parent then s.folder.Parent = nil; table.clear(s.points); table.clear(s.speeds) end
 			continue
 		end
 		if not s then s = newString(id, view); strings[id] = s end
-		if s.model ~= model then s.model = model; table.clear(s.points) end -- (a new life)
+		if s.model ~= model then s.model = model; table.clear(s.points); table.clear(s.speeds) end -- (a new life)
 		n = math.min(n, MOST)
 		if s.shown ~= n then
 			s.shown = n
@@ -234,11 +254,7 @@ local function stepStrings(dt)
 		end
 		s.folder.Parent = folder
 		local lead, back = body.CFrame * TAIL, -body.CFrame.LookVector
-		if low then
-			for i = 1, n do s.points[i] = lead + back * SPACE * i end
-		else
-			tow(s.points, n, lead, back, SPACE, 1 - math.exp(-1.5 * dt))
-		end
+		swing(s.points, s.speeds, n, lead, back, SPACE, dt)
 		for i = 1, n do
 			thread(s.lines[i], i == 1 and lead or s.points[i - 1], s.points[i])
 			local at = CFrame.new(s.points[i])

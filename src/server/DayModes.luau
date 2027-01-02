@@ -12,8 +12,8 @@ Day.RULES={GRAB=require(Root.Shared.PaperGrabRules),INK=require(Root.Shared.InkS
 local COLOUR={["team:1"]="red",["team:2"]="blue"}
 local TEAM={red="team:1",blue="team:2"}
 local MIDDLE=Vector3.new(0,165,0)
--- Where Last Plane Flying's light may end, off the middle where the towers stand. ponytail: four spots by the map; picked by eye in Play later
-local SPOTS={{x=-420,z=0},{x=420,z=0},{x=0,z=-380},{x=0,z=380}}
+-- Where Last Plane Flying's light may end: round one of the two fans, so whoever is left has lift (Alan 2027-01-01).
+local SPOTS={};for _,fan in World.fans do if fan.kind=="upward" then table.insert(SPOTS,{x=fan.center[1],z=fan.center[3]}) end end
 local MARKS={"Inky","Strung","Homework","Gold","Outlined"} -- on the plane's model, for the screens
 
 function Day.new(rounds)
@@ -49,7 +49,7 @@ end
 function Day:clear(p)
  -- Gold Rush's plane goes back: your own comes out again (without this the next match was flown in golden planes with no weapons).
  local own=p.dayLoadout and (p.player and self.flight.selectedLoadout and self.flight.selectedLoadout(p.player) or p.ownLoadout);p.ownLoadout=nil
- p.out,p.dayLoadout,p.dayStep,p.dayFactor,p.noBoost,p.dayLast=nil,nil,nil,nil,nil,nil
+ p.out,p.dayLoadout,p.dayStep,p.dayFactor,p.noBoost,p.dayLast,p.deskSince=nil,nil,nil,nil,nil,nil,nil
  for _,name in MARKS do p.model:SetAttribute(name,nil) end
  if own then if p.model:GetAttribute("State")=="DESTROYED" then p.loadout=own else self.flight:refold(p,own) end end
 end
@@ -125,7 +125,7 @@ function Day:step()
  rules:tick(now,planes)
  for _,event in rules:take() do local act=self["on_"..event.kind];if act then act(self,event,now) end end
  if self["step"..self.mode] then self["step"..self.mode](self,planes,now,dt) end
- engine:dayPoints(rules:points())
+ engine:dayPoints(rules:points(),rules.why);if rules.why then table.clear(rules.why) end
  if self.mode=="GRAB" then engine:dayTeams(rules.score.red,rules.score.blue) elseif self.mode=="HOMEWORK" then engine:dayTeams(rules.handed.red,rules.handed.blue) end
  local result=rules:result()
  if not result and engine.round and engine.now>=engine.round.endsAt-.5 then result={reason="time",winner=not Match.teams(self.mode) and rules:standing()[1] or nil} end
@@ -140,7 +140,7 @@ function Day:stepGRAB(planes)
  self.chase={}
  local at={};for _,ball in self.rules.balls do at[ball.id]=ball.position end
  for ball,who in self.rules:chasers(planes) do
-  for _,id in who do
+  for _,id in who do -- (the nearest of its balls)
    local old=self.chase[id]
    if not old or (at[ball]-planes[id].position).Magnitude<(old-planes[id].position).Magnitude then self.chase[id]=at[ball] end
   end
@@ -155,7 +155,15 @@ function Day:stepINK()
  for id in self.known do
   mark(self.flight.byId[id],"Inky",self.rules:side(id)=="ink" or nil)
   mark(self.flight.byId[id],"Outlined",table.find(outlined,id)~=nil or nil)
+  self:outOfHangar(self.flight.byId[id])
  end
+end
+-- Nobody sits a round out in the hangar: repaired, then out again (Alan 2027-01-01).
+function Day:outOfHangar(p)
+ if not p or not p.player then return end
+ if p.model:GetAttribute("State")~="DESK" or self.rules.phase~="ROUND" then p.deskSince=nil;return end
+ local now=self:now();p.deskSince=p.deskSince or now
+ if not p.serviceBusy and now-p.deskSince>=self.rules.NUMBERS.desk_seconds then p.deskSince=nil;self.flight:launch(p) end
 end
 -- Steal the Homework
 function Day:on_dropped(event) if self.mode=="HOMEWORK" then self.rules:place(self:open(event.position)) end end
@@ -198,7 +206,11 @@ function Day:on_fight()
   end
  end
 end
-function Day:on_shown() self.flight:setSafe(true) end
+-- The last plane stands still in the air while every screen circles it (client LastShot).
+function Day:on_shown(event)
+ self.flight:setSafe(true)
+ local p=event.id and self.flight.byId[event.id];if p then self.flight:freeze(p,true) end
+end
 Day["on_break"]=function(self)
  local rules=self.rules
  task.spawn(function()
@@ -229,6 +241,8 @@ function Day:paper()
  return paper
 end
 
+-- How much nearer this plane counts when a bot picks whom to go after, in studs: a long string of balls is worth a fight.
+function Day:prize(other) return self.mode=="GRAB" and self.rules and (self.rules.strung[other.id] or 0)*150 or 0 end
 -- What the mode has a bot do: { spot = where to }, { target = after whom }, { from = run from whom }, or nil: fight on. With `aim` it shoots at that place.
 function Day:bot(p,position)
  local rules=self.rules
@@ -250,10 +264,27 @@ function Day:bot(p,position)
   end
   return by and {from=by}
  elseif self.mode=="LAST" then
-  local light=rules:light(self:now())
-  if light.radius>0 and Vector2.new(position.X-light.x,position.Z-light.z).Magnitude>light.radius-90 then return {spot=self:open(Vector3.new(light.x,200,light.z))} end
+  -- One life: hurt and somebody near, it gets away first.
+  if p.model:GetAttribute("Health")<p.stats.health*.65 then
+   local near,by=400,nil
+   for id in rules.flying do
+    local other=id~=p.id and self.flight.byId[id];local d=other and (other.body.Position-position).Magnitude
+    if d and d<near then near,by=d,other end
+   end
+   if by then return {from=by} end
+  end
  end
  return nil
+end
+-- Where a bot must be whatever else it is at: Last Plane's light, before it gets dark there. nil: nowhere.
+function Day:must(p,position)
+ if self.mode~="LAST" or self.over or self.rules.phase~="FIGHT" or not self.rules.flying[p.id] then return nil end
+ local t=self:now()-self.rules.startedAt
+ local room=self.rules.room
+ local light=Day.RULES.LAST.comingAt(t,self.rules.spot,room) or Day.RULES.LAST.lightAt(t,self.rules.spot,room)
+ if light.radius==0 then return nil end
+ local away=Vector2.new(position.X-light.x,position.Z-light.z).Magnitude
+ return away>light.radius-math.min(120,light.radius*.35) and self:open(Vector3.new(light.x,200,light.z)) or nil
 end
 function Day:planes()
  local planes={}

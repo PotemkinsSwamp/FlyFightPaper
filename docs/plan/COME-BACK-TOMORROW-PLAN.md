@@ -52,6 +52,8 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **How it looks:** your enemy's ball has a red ring and an arrow, your teammate's a blue ring and a plus, so nobody has to go by colour alone. From close by only, so the screen stays calm.
   - **Points:** takedown 50, grabbing 100, saving 75.
   - **Bots:** the nearest one of each team goes for the ball, the others go on fighting.
+**Changed after Alan played them, 2027-01-01** (one inky at the start, two longer rounds of Last Plane, and more): the numbers that hold are on [the modes' page](../systems/day-modes.md).
+
 - **Ink Spill, how it plays (settled, "Yeah, that works"; the numbers and looks are Claude's; [the yes](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md)).** 12 planes, two rounds of 3 minutes. Where it comes from: Call of Duty's [Infected](https://blog.activision.com/call-of-duty/2019-12/Mode-Recon-Infected).
   - **Three planes start inky,** the other nine are clean. Clean planes can't hurt each other. Whoever an inky plane takes down, or whoever crashes, comes back inky and hunts with them. Everybody keeps their own plane and weapons, and nobody ever sits out.
   - **A clean plane may shoot back:** an inky one that goes down is away for a moment and comes back, still inky.

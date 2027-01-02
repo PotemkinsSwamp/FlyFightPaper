@@ -1,6 +1,7 @@
 -- Last Plane Flying's dark, on this screen only (picture: .planning/beta-05/24-fri-last-plane.jpg). The room's light
 -- goes toward night as the lit circle shrinks; a pillar of warm light and a chalk line show where it still is, and inside
--- it the night is weaker.
+-- it the night is weaker. From inside you see the dark stand round you as a wall of night (Alan 2027-01-01: "you can't see the darkness from
+-- inside of the circle"). Before and while the light moves, the chalk line shows where it will stand next.
 -- The circle itself is LastPlaneRules.lightAt, the same sum the server takes health by.
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
@@ -27,9 +28,12 @@ local CHALK = Color3.fromRGB(255, 244, 214)
 local NAVY = Color3.fromRGB(8, 12, 40)
 local TALL, WIDEST = 600, 2048 -- the pillar; no part may be wider than that
 local STROKES, LOW_STROKES = 96, 40
+-- The wall of night: rings of flat tall pieces, this many studs outside the line; together nearly black.
+local WALLS, LOW_WALLS, PANES, THICK = { 0, 90, 200 }, { 0 }, 40, 2
+local SEE, LOW_SEE, OUT_SEE = 0.5, 0.25, 0.9 -- how see-through: from inside, the one ring of a slow phone, and from out in the dark (the light must draw you back)
 
 local base, wrote = {}, {} -- Lighting as found, and as this left it
-local folder, gui, pillar, tint, strokes, builtLow
+local folder, gui, pillar, tint, strokes, builtLow, panes, standing
 local night = 0
 local connection
 local sight = RaycastParams.new()
@@ -66,7 +70,7 @@ local function destroy()
 	if folder then folder:Destroy() end
 	if gui then gui:Destroy() end
 	if tint then tint:Destroy() end
-	folder, gui, pillar, tint, strokes = nil, nil, nil, nil, nil
+	folder, gui, pillar, tint, strokes, panes, standing = nil, nil, nil, nil, nil, nil, nil
 end
 
 local function build(low)
@@ -84,6 +88,14 @@ local function build(low)
 		local part = piece(Vector3.new(14, 0.4, 7))
 		part.Material, part.Color, part.Transparency = Enum.Material.Neon, CHALK, 1
 		strokes[i] = part
+	end
+	panes = {}
+	for _, out in if low then LOW_WALLS else WALLS do
+		for i = 1, PANES do
+			local part = piece(Vector3.new(1, TALL + 20, THICK))
+			part.Name, part.Material, part.Color, part.Transparency = "Night", Enum.Material.Neon, NAVY, 1
+			table.insert(panes, { part = part, out = out, a = i / PANES * math.pi * 2 })
+		end
 	end
 	pillar = piece(Vector3.new(TALL, 1, 1))
 	pillar.Name, pillar.Shape, pillar.Material, pillar.Color = "Pillar", Enum.PartType.Cylinder, Enum.Material.Neon, WARM
@@ -127,6 +139,26 @@ local function draw(circle, clear)
 	end
 end
 
+-- The night round the lit circle (only when it moved).
+local function wall(circle, out)
+	local key = math.floor(circle.radius * 2) * (out and -1 or 1)
+	if standing == key then return end
+	standing = key
+	for _, pane in panes do
+		local r = circle.radius + pane.out
+		local x, z = circle.x + math.cos(pane.a) * r, circle.z + math.sin(pane.a) * r
+		local wide = 2 * r * math.tan(math.pi / PANES)
+		-- (outside the room's walls nobody sees it; a wide piece may still reach in)
+		if circle.radius <= 0 or circle.radius >= WIDE - 1 or math.abs(x) > ROOM.x / 2 + wide / 2 or math.abs(z) > ROOM.z / 2 + wide / 2 then
+			pane.part.Transparency = 1
+			continue
+		end
+		pane.part.Size = Vector3.new(wide, TALL + 20, THICK)
+		pane.part.CFrame = CFrame.lookAt(Vector3.new(x, TALL / 2 + 8, z), Vector3.new(circle.x, TALL / 2 + 8, circle.z))
+		pane.part.Transparency = out and OUT_SEE or builtLow and LOW_SEE or SEE
+	end
+end
+
 local function step()
 	local view = DayState.view
 	if not Players.LocalPlayer:GetAttribute("InMatch") then hide(); return end
@@ -154,9 +186,10 @@ local function step()
 		pillar.CFrame = CFrame.new(circle.x, TALL / 2 + 2, circle.z) * CFrame.Angles(0, 0, math.pi / 2)
 	end
 
-	local moves, warned = Rules.NUMBERS.lights_out_at, Rules.NUMBERS.warning_seconds
-	if t >= moves - warned and t < moves then -- where the light will end, blinking softly
-		draw({ x = view.light.x, z = view.light.z, radius = END }, 0.15 + 0.6 * math.abs(math.sin(t * math.pi)))
+	wall(circle, out)
+	local coming = Rules.comingAt(t, view.light, ROOM)
+	if coming then -- where it will stand, blinking softly
+		draw(coming, 0.05 + 0.5 * math.abs(math.sin(t * math.pi)))
 	else
 		draw(circle, if lit then 0 else 1)
 	end
