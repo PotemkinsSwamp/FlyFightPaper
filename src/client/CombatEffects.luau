@@ -20,6 +20,8 @@ local MythicalMotion=require(script.Parent.MythicalMotion)
 local NoobRider=require(script.Parent.NoobRider)
 local NoobGuns=require(script.Parent.NoobGuns)
 local FlightState=require(script.Parent.FlightController).state
+local BlimpWorld=require(script.Parent.BlimpWorld)
+local BlimpBar=require(script.Parent.BlimpBar)
 local AimHelp=require(Root.Shared.AimHelp)
 local Touch=require(script.Parent.TouchControls)
 local convergence=require(Root.Generated.Gameplay).combat.gun_convergence_studs
@@ -198,12 +200,14 @@ function Effects.start(getPlane)
    -- A themed shot goes out in a little puff (smoke, pollen) where it hit (the hit does not say which weapon: a middling shot's width).
    local themed=event.kind=="hit" and FireShot.themed(workspace.Planes:FindFirstChild(event.owner),event.weapon)
    if themed then FireShot.smoke(event.position,.7,themed) end
+   if event.target=="blimp" then BlimpWorld.hit(event) end
   end
   local gui=Players.LocalPlayer.PlayerGui:FindFirstChild("FlightHUD");if not gui then return end
   if event.kind=="hit" and event.owner==myId then
    -- (the shot landing, then the paper tearing: HitFeel, in place of the ping that climbed with the combo)
    local target=workspace.Planes:FindFirstChild(event.target)
-   marker(gui,false);HitFeel.hit(target,event.weapon,event.damage)
+   marker(gui,event.weak==true);HitFeel.hit(target,event.weapon,event.damage)
+   if event.target=="blimp" then BlimpBar.show(event) end
   elseif event.kind=="hit" and event.target==myId then
    FlightState.hitBy={id=event.owner,at=os.clock()} -- (FlightHUD's big red arrow follows them)
   elseif event.kind=="wanted" then
@@ -239,7 +243,7 @@ function Effects.start(getPlane)
  end
  local SLIDE=15 -- studs over which a shot drawn from a moved (shape-skin) gun joins its real path
  -- shooter: the plane that fired, when known: a skin with its own shot (the Dragon's fire, the Crane's petal: FireShot) draws that instead.
- local function drawShot(id,weapon,position,direction,speed,expires,time,enemy,fan,shooter)
+ local function drawShot(id,weapon,position,direction,speed,expires,time,enemy,fan,shooter,big)
   local part=acquire(weapon)
   if not part then return end
   -- Erasers are missiles: drawn big, with a smoke trail, so everyone can see one coming.
@@ -257,8 +261,9 @@ function Effects.start(getPlane)
    part.Size=Aircraft.shotSize(weapon,missile,part:GetAttribute("OwnLook") and Aircraft.shotLook(weapon))
    if not part:GetAttribute("OwnLook") then part.Material=Enum.Material.SmoothPlastic;part.Color=Color3.new(1,1,1) end
   else part.Material=Enum.Material.Neon;part.Color=colors[weapon];part.Size=Vector3.new(.14,.14,4) end
+  big=big or 1;part.Size*=big;part.Streak.Width0=.5*big;part.Streak.Width1=.15*big -- (the blimp's guns are big, and so is what they shoot)
   local rotation=part:GetAttribute("EffectRotation") or CFrame.identity
-  local length=math.clamp(speed*.018,8,24)
+  local length=math.clamp(speed*.018,8,24)*big
   -- The streak grows out of the gun (see the draw loop): at its full length from the first frame it reached back through
   -- the plane and out behind it (Alan 2026-12-09: "why can I see the weapons shooting starting from behind"; measured on
   -- a plain plane, one frame in seven had a streak 20 studs behind). A reused picture also starts at the gun, not
@@ -295,7 +300,8 @@ function Effects.start(getPlane)
      local shooter=workspace.Planes:FindFirstChild(event.owner);local fired=Catalog:get(event.weapon)
      NoobGuns.fired(shooter,event.slot,fired and fired.shot_interval) -- the Noob Blade: the piece that is the shot leaves its gun
      local move=shooter and shooter:FindFirstChild("Root") and shooter:GetAttribute("SkinGunMove"..tostring(event.slot))
-     drawShot(event.id,event.weapon,event.position,event.direction,event.speed,event.expires,event.time,hostile(event.owner),event.fan,shooter)
+     drawShot(event.id,event.weapon,event.position,event.direction,event.speed,event.expires,event.time,hostile(event.owner),event.fan,shooter,event.owner=="blimp" and 4 or nil)
+     if event.owner=="blimp" then BlimpWorld.fired(event.slot);burst(event.position,0,3,5) end
      if move and active[event.id] then active[event.id].slide=shooter.Root.CFrame:VectorToWorldSpace(move)+MythicalMotion.offset(shooter,event.slot) end -- (+ where a hovering gun is right now)
     end
    elseif event.kind=="end" then

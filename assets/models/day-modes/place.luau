@@ -34,4 +34,7 @@ for _, part in blimp:GetChildren() do
 end
 local skin = blimp.balloon:Clone() -- the empty skin at the end: the balloon pressed flat
 skin.Name, skin.CFrame, skin.Size, skin.Parent = "burst", turned, V(85, 7, 240), blimp
+-- Thin sheets are seen from both sides (through a torn plate's hole); the plates' own shape, so a torn hole lies on the cardboard (BlimpWorld).
+blimp.shell.DoubleSided, skin.DoubleSided = true, true
+for i = 1, 8 do blimp["plate" .. i].DoubleSided, blimp["plate" .. i].CollisionFidelity = true, Enum.CollisionFidelity.PreciseConvexDecomposition end
 return #day:GetChildren() .. " day parts, " .. #blimp:GetChildren() .. " blimp parts"

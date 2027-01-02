@@ -14,7 +14,7 @@ function Spec.run()
 	end
 	test("blimp: comes in through the west window, misses the bell tower, and joins its way without a jump", function()
 		local before, through
-		for i = 0, N.armorAt * 10 + 50 do
+		for i = 0, N.inside * 10 + 50 do
 			local place = Body.pose(i / 10, 0)
 			local at = place.Position
 			for along = -200, 200, 50 do
@@ -34,12 +34,22 @@ function Spec.run()
 		end
 		assert(through, "it never came through the window")
 	end)
-	test("blimp: the lurch begins and ends softly", function()
-		for _, at in { N.balloonAt, N.burstAt } do
-			local a, b = Body.pose(at - 0.05, 0.4), Body.pose(at + 0.05, 0.4)
-			assert((a.Position - b.Position).Magnitude < 3 and a.UpVector:Dot(b.UpVector) > 0.999)
+	test("blimp: it lurches more the looser it is, and never far", function()
+		local still, loose = Body.pose(290, 0.4), Body.pose(290, 0.4, 1)
+		assert(Body.pose(290, 0.4, 0) == still and (still.Position - Body.pose(290, 0.4, 0.05).Position).Magnitude < 2)
+		assert((still.Position - loose.Position).Magnitude < 25 and loose.UpVector.Y > 0.98)
+		assert(Body.loose(1) == 0 and Body.loose(0.5) == 0 and Body.loose(0) == 1)
+	end)
+	test("blimp: what is asked first for a plane near it never misses one that touches", function()
+		for i = 1, 400 do
+			local p = HERE * Vector3.new(math.sin(i * 7) * 120, math.sin(i * 3) * 120, math.sin(i * 5) * 240)
+			if Body.touch(HERE, { p }, {}) then assert(Body.near(HERE, p, 1)) end
 		end
-		assert(Body.pose(290, 0).UpVector.Y > 0.98)
+		assert(not Body.near(HERE, HERE * Vector3.new(-180, 40, -20), 30))
+	end)
+	test("blimp: nose and tail are as thick as the model", function()
+		for _, at in { Vector3.new(-45, 1, -150), Vector3.new(0, 50, 130), Vector3.new(30, 1, 165) } do assert(Body.touch(HERE, { HERE * at }, {}), tostring(at)) end
+		assert(not Body.touch(HERE, { HERE * Vector3.new(0, 1, -206) }, {}))
 	end)
 	test("blimp: each plate, gun and propeller is hit from its own side", function()
 		for i = 1, N.plates do
@@ -73,19 +83,20 @@ function Spec.run()
 	test("blimp: a bot sees it ahead, and is free to fly out when it is too near", function()
 		local from = HERE * Vector3.new(-267, 1, -13)
 		local far = Body.ahead(HERE, from, HERE:VectorToWorldSpace(Vector3.new(300, 0, 0)), 50)
-		assert(far and math.abs(far - 150) < 1, tostring(far))
+		assert(far and math.abs(far - 146) < 1, tostring(far))
 		local near = HERE * Vector3.new(-100, 1, -13)
 		assert(Body.ahead(HERE, near, HERE:VectorToWorldSpace(Vector3.new(-50, 0, 0)), 50) == nil)
 		assert(Body.ahead(HERE, near, HERE:VectorToWorldSpace(Vector3.new(50, 0, 0)), 50) == 0)
 	end)
 	test("blimp: the propellers blow backwards until they are off, the leaks outwards", function()
 		local behind = HERE * Vector3.new(0, 52, 260)
-		local push = Body.wind(HERE, behind, 150, "MOTOR", {})
+		local push = Body.wind(HERE, behind, 150, {})
 		assert(push and HERE:VectorToObjectSpace(push).Z > 20 and push.Magnitude < 60)
-		assert(Body.wind(HERE, behind, 150, "MOTOR", { prop1 = true }) == nil and Body.wind(HERE, behind, 60, "ARMOR", {}) == nil)
+		assert(Body.wind(HERE, behind, 150, { prop1 = true }) == nil)
+		assert(Body.wind(HERE, HERE * (Body.PLACES.plate1.Position + Body.jetWay(1) * 40), 250, {}) == nil)
 		local blown = 0
 		for i = 0, 40 do
-			local jet = Body.wind(HERE, HERE * (Body.PLACES.plate1.Position + Body.jetWay(1) * 40), 250 + i / 4, "BALLOON", {})
+			local jet = Body.wind(HERE, HERE * (Body.PLACES.plate1.Position + Body.jetWay(1) * 40), 250 + i / 4, { plate1 = true })
 			if jet then blown += 1;assert(HERE:VectorToObjectSpace(jet).X < 0) end
 		end
 		assert(blown > 8 and blown < 32, "it comes and goes: " .. blown)

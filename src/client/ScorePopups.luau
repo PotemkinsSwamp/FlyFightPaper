@@ -44,6 +44,9 @@ local WORDS = {
 	clean = { "STILL CLEAN", Color3.fromRGB(120, 200, 255) },
 	inked = { "INKED!", Color3.fromRGB(150, 130, 255) },
 	wiped = { "WIPED OUT!", Color3.fromRGB(255, 140, 50) },
+	dent = { "BLIMP HIT", Color3.fromRGB(255, 240, 200) },
+	weak = { "INSIDE! DOUBLE", Color3.fromRGB(255, 110, 220) },
+	torn = { "TORE IT OFF!", Color3.fromRGB(255, 205, 40) },
 	spotless = { "SPOTLESS!", Color3.fromRGB(110, 225, 120) },
 }
 -- A fold's extras arrive just after it and join its row.

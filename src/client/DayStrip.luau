@@ -181,6 +181,28 @@ function BUILD.LAST()
 	end
 end
 
+function BUILD.BLIMP()
+	icon("blimp")
+	-- What is left of it: the balloon or the propellers, whichever is nearer to bringing it down.
+	local bar = add(300)
+	local edge = Instance.new("Frame")
+	edge.AnchorPoint, edge.Position, edge.Size, edge.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(300, 30), 5
+	edge.BackgroundColor3, edge.BorderSizePixel, edge.Parent = Color3.fromRGB(70, 46, 30), 0, bar
+	local line = Instance.new("UIStroke", edge)
+	line.Thickness, line.Color = 4, PaperUI.INK
+	local fill = Instance.new("Frame", edge)
+	fill.BorderSizePixel, fill.ZIndex, fill.BackgroundColor3 = 0, 6, Color3.fromRGB(190, 80, 225)
+	local time = slot(120)
+	return function(view)
+		local left = math.min(view.health.balloon or 1, 1 - view.lost)
+		if shown[fill] ~= left then
+			shown[fill] = left
+			fill.Size = UDim2.fromScale(left, 1)
+		end
+		tick(time, view.endsAt)
+	end
+end
+
 local function build(mode)
 	if mode == built then return end
 	built, update, total = mode, nil, nil
@@ -272,6 +294,18 @@ local function news(view, plane)
 			wasGold = true
 			timed("Ram somebody!")
 		end
+	elseif view.mode == "BLIMP" then
+		if view.phase ~= "FIGHT" then return end
+		local holes, motors = false, 0
+		for part, share in view.health do
+			if share <= 0 and part:sub(1, 5) == "plate" then holes = true elseif share <= 0 and part:sub(1, 4) == "prop" then motors += 1 end
+		end
+		if not said.blimp then once("blimp", "Bring the blimp down!", true)
+		elseif motors == 2 then once("falling", "It is going down!", true)
+		elseif os.clock() < noteUntil then return
+		elseif (view.health.balloon or 1) < 0.25 then once("nearly", "It is nearly done!")
+		elseif motors == 1 then once("motor", "One propeller left!")
+		elseif holes then once("hole", "A hole! Shoot inside for double", true) end
 	elseif view.mode == "LAST" then
 		if view.phase ~= "FIGHT" then
 			return -- (LastShot celebrates the last plane)

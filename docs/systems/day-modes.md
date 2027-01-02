@@ -15,6 +15,9 @@ day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BAC
 - **Last Plane Flying:** two rounds. The light closes in from 10 seconds on, in four steps with 15 seconds and more of rest, and ends round one of the two fans. From inside the
   dark stands round you as a wall. Bots stay in the light and run when hurt. Whoever is out has one button, "Glass box". The box is four times as big, with a floor you see. The
   last plane is celebrated for 6 seconds (`LastShot`).
+- **The blimp** ([his notes](../playtests/2027-01-02-alans-blimp.md)): everything on it can be shot from the first second and falls only by its own damage. Three ways to the end: the
+  balloon beaten through the holes (double damage), both propellers gone (it sinks for 25 seconds, then bursts), or the clock at 5:40. Bots alone bring it down in about 4 minutes. Its guns
+  shoot from the start; a shot misses whoever has turned 14 studs away. Health comes from the room's pilots and guns (`Blimp.skill`, measured with eleven bots). `BlimpBar` shows the part you hit.
 - **Guided eraser:** four corners in place of the ring; in a crowd it goes back to the plane it had locked last, for 20 seconds.
 - **FREE HANGAR** hangs over a free desk's empty hangar in a player's first 5 matches, like YOUR HANGAR; the floating "Pad open" note is gone.
 
@@ -79,7 +82,8 @@ homework in six slices, three ink splashes and the blimp come from `assets/model
 | `src/shared/BlimpRules.luau` | The blimp's fight: parts, weapons, its way, Paper by damage. `tests/unit/BlimpRules.spec.luau` |
 | `src/shared/BlimpBody.luau` | The blimp's shape: where it is by the clock, what a shot or a plane touches, its wind. `tests/unit/BlimpBody.spec.luau` |
 | `src/server/BlimpFlight.luau` | The blimp on the server: hits, crashes, its guns, its wind, how bots attack it |
-| `src/client/BlimpWorld.luau` | The blimp as each screen draws it: the window, parts coming off, the balloon let go at the end |
+| `src/client/BlimpWorld.luau` | The blimp as each screen draws it: the window, torn holes, loose plates, parts coming off, the balloon let go at the end |
+| `src/client/BlimpBar.luau` | What you are hitting on the blimp and how much is left |
 | `src/shared/ClassSchedule.luau` | Which mode is on which day. `tests/unit/ClassSchedule.spec.luau` |
 | `src/server/Ballot.luau` | What is played next: the day's mode, the vote, the paid picks, for the room and its screens |
 | `src/client/DayState.luau` | The mode as the server last told it, for every screen |

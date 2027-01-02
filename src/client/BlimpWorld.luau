@@ -8,6 +8,7 @@ local Root = game:GetService("ReplicatedStorage"):WaitForChild("FlyFightPaper")
 local Body = require(Root.Shared.BlimpBody)
 local Rules = require(Root.Shared.BlimpRules)
 local Rooms = require(Root.Shared.Rooms)
+local Audio = require(script.Parent.Audio)
 local DayState = require(script.Parent.DayState)
 local Light = require(script.Parent.LightMode)
 local N = Rules.NUMBERS
@@ -23,7 +24,11 @@ local LOOK_EVERY = 0.2 -- seconds between looks for a plane to turn to
 local SPIN, SPIN_BROKEN = 14, 4 -- turns of a propeller, radians a second: whole, nearly broken
 local GRAVITY, FALL_MOST = 45, 95 -- cardboard comes down slower than a stone
 local LIES = 1.5 -- seconds a fallen part lies in the town before it is gone
-local SHAKE = 1.6 -- studs: the bare balloon
+local SHAKE = 1.6 -- studs: the balloon, badly torn
+local LOOSE, HANGS = 0.66, 0.33 -- a plate with this share left has come loose, and hangs by its tape
+local SMOKES = 0.5 -- a gun or motor with this share left smokes
+local HOLES, HOLES_LOW = 9, 3 -- torn holes a plate shows at most
+local KICK = 9 -- studs a gun jumps back as it fires
 local WHIZZ = 9 -- seconds the balloon whizzes round the room; then the skin drops
 local ROUND = 330 -- studs: how wide it whizzes
 local DROP = 3 -- seconds the skin takes to come down
@@ -46,7 +51,7 @@ for i = 1, N.plates do
 	STAND_IN["plate" .. i] = { V(8, 58, 118), CFrame.new(at) * CFrame.Angles(0, 0, math.rad((at.X * at.Y > 0) and 45 or -45)), i == 2 and BLUE or i == 4 and RED or KRAFT }
 end
 
-local folder, loop, low
+local folder, loop, low, hinge
 local fixed = {} -- { part, rel }: what only moves with the blimp
 local plates, guns, props = {}, {}, {} -- by the part's name
 local balloon, skin, skinTurn -- the balloon and, at the very end, the empty skin
@@ -55,7 +60,7 @@ local falling = {} -- { parts, rels, cf, speed, turn, floor, gone }
 local winds = {} -- { base, rel, emitter, plate or prop }
 local gone = {} -- part -> it has come off, on this screen
 local moving, places = {}, {}
-local lost, last, lookAt, frame = 0, nil, 0, 0
+local lost, loose, last, lookAt, frame = 0, 0, nil, 0, 0
 
 local function move(part, cf) table.insert(moving, part); table.insert(places, cf) end
 
@@ -97,7 +102,7 @@ end
 
 -- A gun: the mount (modelled at gun1) and the weapon on it. Four turning parts and a foot; low keeps the foot and the weapon's body.
 local function newGun(i)
-	local gun = { place = placeOf("gun" .. i), foot = {}, roll = {}, tilt = {}, pan = 0, up = 0, goPan = 0, goUp = 0, weapon = N.weapons[(i - 1) % #N.weapons + 1] }
+	local gun = { place = placeOf("gun" .. i), foot = {}, roll = {}, tilt = {}, pan = 0, up = 0, kick = 0, goPan = 0, goUp = 0, weapon = N.weapons[(i - 1) % #N.weapons + 1] }
 	local first = placeOf("gun1")
 	local function add(name, list)
 		local part, rel = piece(name, folder)
@@ -150,21 +155,13 @@ local function clearWinds()
 	for _, wind in winds do wind.base:Destroy() end
 	table.clear(winds)
 end
-local function windsFor(phase)
-	clearWinds()
-	if low then return end
-	if phase == "MOTOR" then
-		for i = 1, 2 do
-			if not gone["prop" .. i] then
-				newWind(placeOf("prop" .. i) * CFrame.Angles(0, math.pi, 0), 300, 9).name = "prop" .. i
-			end
-		end
-	elseif phase == "BALLOON" then
-		for i = 1, N.plates do
-			local at = Body.PLACES["plate" .. i].Position
-			newWind(CFrame.lookAt(at, at + Body.jetWay(i)), 170, 14).jet = i
-		end
-	end
+
+-- The edge a plate hangs from once it is loose: where, and which way it swings out.
+function hinge(i)
+	local at = Body.PLACES["plate" .. i].Position
+	local out = V(at.X, at.Y, 0).Unit
+	local up = V(-out.Y, out.X, 0) * (out.X >= 0 and 1 or -1)
+	return { at = CFrame.new(at + up * 26), turn = -up.X * 26 * out.Y + up.Y * 26 * out.X > 0 and 1 or -1 }
 end
 
 local function build()
@@ -179,10 +176,10 @@ local function build()
 	end
 	local part, rel = piece("balloon", nil)
 	balloon = { part = part, rel = rel, size = part.Size }
-	if not low then table.insert(inside, part) end
+	table.insert(inside, part)
 	for i = 1, N.plates do
 		local plate, at = piece(light .. "plate" .. i, folder)
-		plates["plate" .. i] = { part = plate, rel = at }
+		plates["plate" .. i] = { part = plate, rel = at, hinge = hinge(i), open = 0, holes = 0 }
 	end
 	for i = 1, N.guns do guns["gun" .. i] = newGun(i) end
 	local first = placeOf("prop1")
@@ -191,7 +188,10 @@ local function build()
 		local motor, at = piece("motor", folder)
 		table.insert(fixed, { part = motor, rel = place * first:ToObjectSpace(at) })
 		local blades, on = piece("prop", folder)
-		props["prop" .. i] = { part = blades, place = place, rel = first:ToObjectSpace(on), angle = i }
+		props["prop" .. i] = { part = blades, motor = motor, place = place, rel = first:ToObjectSpace(on), angle = i }
+	end
+	if not low then
+		for i = 1, 2 do newWind(placeOf("prop" .. i) * CFrame.Angles(0, math.pi, 0), 300, 9).name = "prop" .. i end
 	end
 	folder.Parent = workspace
 end
@@ -240,6 +240,9 @@ local function off(name, quiet)
 	if plates[name] then
 		list[1] = plates[name];plates[name] = nil
 		for _, part in inside do part.Parent = folder end -- (a hole: now there is something to see behind it)
+		local i = tonumber(string.sub(name, 6))
+		local at = Body.PLACES[name].Position
+		if not low then newWind(CFrame.lookAt(at, at + Body.jetWay(i)), 170, 14).jet = i end
 	elseif guns[name] then
 		for _, group in { guns[name].foot, guns[name].roll, guns[name].tilt } do table.move(group, 1, #group, #list + 1, list) end
 		guns[name] = nil
@@ -253,8 +256,82 @@ local function off(name, quiet)
 		return
 	end
 	local place = Body.PLACES[name].Position
-	local hull = Body.pose(workspace:GetServerTimeNow() - last.startedAt, lost)
+	local hull = Body.pose(workspace:GetServerTimeNow() - last.startedAt, lost, loose)
+	Audio.play("card_rip", hull * place, 1200)
 	drop(list, hull:VectorToWorldSpace(place.Z > 190 and V(0, 0, 1) or V(math.sign(place.X), 0, 0)))
+end
+
+-- SHOT AT --------------------------------------------------------------------------------------------------------------------------------------
+
+local HOLE, FLAP = Color3.fromRGB(66, 44, 28), Color3.fromRGB(205, 150, 95)
+local function bit(size, cf, color, host)
+	local part = Instance.new("Part")
+	part.Size, part.Color, part.Material, part.CFrame = size, color, Enum.Material.SmoothPlastic, cf
+	dress(part, folder)
+	part.Anchored = false
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1, weld.Parent = host, part, part
+	return part
+end
+local only = RaycastParams.new()
+only.FilterType = Enum.RaycastFilterType.Include
+-- A hole torn into the plate where the shot went in: dark, ragged, its cardboard bent out at the edge.
+local function tear(plate, position, damage)
+	if plate.holes >= (low and HOLES_LOW or HOLES) then return end
+	local hull = Body.pose(workspace:GetServerTimeNow() - last.startedAt, lost, loose)
+	local p = hull:PointToObjectSpace(position)
+	local out = hull:VectorToWorldSpace(V(p.X, p.Y, 0).Unit)
+	plate.part.CanQuery, only.FilterDescendantsInstances = true, { plate.part }
+	local hit = workspace:Raycast(position + out * 30, -out * 60, only)
+	plate.part.CanQuery = false
+	if not hit then return end
+	plate.holes += 1
+	local wide = math.clamp(6 + damage / 4, 6, 14)
+	local flat = CFrame.lookAt(hit.Position, hit.Position + hit.Normal) * CFrame.Angles(0, 0, math.random() * 6)
+	for i = 0, low and 0 or 2 do
+		bit(V(wide * (1 - i * 0.15), wide * (0.55 + i * 0.1), 0.5), flat * CFrame.Angles(0, 0, i * 1.05), HOLE, plate.part)
+	end
+	if low then return end
+	for i = 0, 1 do
+		bit(V(wide * 0.5, wide * 0.4, 0.3), flat * CFrame.Angles(0, 0, 0.5 + i * 2.6) * CFrame.new(0, wide * 0.42, -0.6) * CFrame.Angles(0.7, 0, 0), FLAP, plate.part)
+	end
+end
+
+-- Somebody's shot landed on it (CombatEffects).
+function BlimpWorld.hit(event)
+	local plate = folder and plates[event.part]
+	if plate then tear(plate, event.position, event.damage) end
+end
+-- Gun `slot` fired (CombatEffects).
+function BlimpWorld.fired(slot)
+	local gun = folder and guns["gun" .. slot]
+	if gun then gun.kick = 1 end
+end
+
+-- A part worse than it was: a plate loses a piece and comes looser, a gun or a motor smokes.
+local function worn(name, share)
+	local plate, other = plates[name], guns[name] or props[name]
+	if plate then
+		local stage = share <= HANGS and 2 or share <= LOOSE and 1 or 0
+		if stage > (plate.stage or 0) and not low then
+			local chunk = Instance.new("Part")
+			chunk.Size, chunk.Color, chunk.Material, chunk.CFrame = V(20, 13, 1), FLAP, Enum.Material.SmoothPlastic, plate.part.CFrame
+			dress(chunk, folder)
+			drop({ { part = chunk } }, (plate.part.Position - Body.pose(workspace:GetServerTimeNow() - last.startedAt, lost, loose).Position).Unit)
+			Audio.play("card_tear1", plate.part.Position, 700)
+		end
+		plate.stage = stage
+	elseif other and share <= SMOKES and not other.smoke and not low then
+		local host = other.foot and other.foot[1].part or other.motor
+		local smoke = Instance.new("ParticleEmitter")
+		smoke.Texture, smoke.Color = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(Color3.fromRGB(92, 88, 84))
+		smoke.Lifetime, smoke.Speed, smoke.Rate = NumberRange.new(1.2, 2), NumberRange.new(14, 26), 7
+		smoke.EmissionDirection, smoke.SpreadAngle = Enum.NormalId.Top, Vector2.new(25, 25)
+		smoke.Size = NumberSequence.new(8, 26)
+		smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
+		smoke.Parent = host
+		other.smoke = smoke
+	end
 end
 
 -- It bursts: the cardboard comes down, the balloon is off.
@@ -284,7 +361,7 @@ local function aim(hull)
 			if body and plane:GetAttribute("State") == "FLYING" then
 				local way = from:PointToObjectSpace(body.Position)
 				local far = way.Magnitude
-				if way.X < 0 and far < near and far >= gun.weapon.from and far <= gun.weapon.to then near, best = far, way end
+				if way.X < 0 and far < near and far <= gun.weapon.to then near, best = far, way end
 			end
 		end
 		gun.goPan = best and math.clamp(math.atan2(best.Z, -best.X), -PAN, PAN) or 0
@@ -306,13 +383,13 @@ end
 local function step(dt)
 	frame += 1
 	local seconds = workspace:GetServerTimeNow() - last.startedAt
-	lost = Body.follow(lost, last.lost, dt)
+	lost, loose = Body.follow(lost, last.lost, dt), Body.follow(loose, Body.loose(last.health.balloon or 1), dt)
 	table.clear(moving);table.clear(places)
 	fall(dt)
 	if gone.balloon then
-		local since = seconds - N.burstAt
+		local since = seconds - last.burstAt
 		if since < WHIZZ then
-			local from = Body.pose(N.burstAt, lost)
+			local from = Body.pose(last.burstAt, lost, loose)
 			local at, air = whizz(from, since)
 			local ahead = whizz(from, since + 0.05)
 			balloon.part.Size = balloon.size * air
@@ -328,12 +405,18 @@ local function step(dt)
 		end
 	elseif not low or frame % 2 == 0 then -- (a slow device moves it every second frame: it drifts 12 studs a second)
 		if low then dt *= 2 end
-		local hull = Body.pose(seconds, lost)
+		local hull = Body.pose(seconds, lost, loose)
 		if seconds >= lookAt or seconds < lookAt - 1 then lookAt = seconds + LOOK_EVERY;aim(hull) end
 		for _, each in fixed do if each.part.Parent then move(each.part, hull * each.rel) end end
-		for _, each in plates do move(each.part, hull * each.rel) end
+		for _, each in plates do
+			-- Loose: it swings out from its upper edge; hanging, it flaps.
+			local goal = each.stage == 2 and 0.42 + 0.1 * math.sin(seconds * 4 + each.rel.Z) or each.stage == 1 and 0.14 or 0
+			each.open += (goal - each.open) * math.min(1, dt * 5)
+			move(each.part, each.open < 0.001 and hull * each.rel
+				or hull * each.hinge.at * CFrame.Angles(0, 0, each.hinge.turn * each.open) * each.hinge.at:ToObjectSpace(each.rel))
+		end
 		if balloon.part.Parent then
-			local shake = last.phase == "BALLOON" and CFrame.new(math.sin(seconds * 31) * SHAKE, math.sin(seconds * 37 + 1) * SHAKE, math.sin(seconds * 29 + 2) * SHAKE) or CFrame.identity
+			local shake = loose > 0 and CFrame.new(math.sin(seconds * 31) * SHAKE * loose, math.sin(seconds * 37 + 1) * SHAKE * loose, math.sin(seconds * 29 + 2) * SHAKE * loose) or CFrame.identity
 			move(balloon.part, hull * shake * balloon.rel)
 		end
 		for _, gun in guns do
@@ -341,7 +424,8 @@ local function step(dt)
 			gun.up += math.clamp(gun.goUp - gun.up, -TURN * dt, TURN * dt)
 			local base = hull * gun.place
 			local turned = base * CFrame.Angles(0, gun.pan, 0)
-			local tilted = turned * AXLE * CFrame.Angles(0, 0, -gun.up) * UNDER
+			gun.kick = math.max(0, gun.kick - dt * 4)
+			local tilted = turned * AXLE * CFrame.Angles(0, 0, -gun.up) * CFrame.new(KICK * gun.kick, 0, 0) * UNDER
 			for _, each in gun.foot do move(each.part, base * each.rel) end
 			for _, each in gun.roll do move(each.part, turned * each.rel) end
 			for _, each in gun.tilt do move(each.part, tilted * each.rel) end
@@ -376,17 +460,15 @@ local function hear()
 	if not view or view.mode ~= "BLIMP" then return stop() end
 	if folder and (low ~= Light.on() or math.abs(view.startedAt - last.startedAt) > 60) then stop() end -- (light mode came or went; another match)
 	local new = not folder
-	local phase = last and last.phase
 	last = view
 	if new then
 		build()
-		lost, lookAt = view.lost, 0
+		lost, loose, lookAt = view.lost, Body.loose(view.health.balloon or 1), 0
 	end
 	for part, share in view.health do
-		if share <= 0 and part ~= "balloon" then off(part, new) end
+		if share <= 0 and part ~= "balloon" then off(part, new) elseif part ~= "balloon" then worn(part, share) end
 	end
-	if view.phase == "BURST" or view.phase == "OVER" then burst(new)
-	elseif new or view.phase ~= phase then windsFor(view.phase) end
+	if view.phase == "BURST" or view.phase == "OVER" then burst(new) end
 	if new then loop = RunService.RenderStepped:Connect(step) end
 end
 

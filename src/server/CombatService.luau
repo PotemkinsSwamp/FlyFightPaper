@@ -699,7 +699,7 @@ function Service:step(dt)
  if self.flushClock>=.05 then
   self.flushClock=0
   if #self.events>0 then self:flush(self.remote,self.events,#self.events);self.events={} end
-  self:flush(self.cosmetics,self.cosmeticEvents,5)
+  self:flush(self.cosmetics,self.cosmeticEvents,4) -- (five were now and then over the limit, and all five were lost: 2027-01-02)
   self.cosmeticEvents={}
  end
 end

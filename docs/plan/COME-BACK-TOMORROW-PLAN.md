@@ -185,6 +185,8 @@ Alan likes modes that come and go by the day; his yes and no: [ruling](../decisi
   - **To test with bots first:** how long each step holds people up. The slow ones (3, 6, 13) may be too hard to get a takedown with. Bots have to learn the Paperclip, the Eraser and the Pencil; today none carries them.
 - **The cardboard blimp** ([Alan's rulings](../decisions/2026-12-30-daily-modes-and-the-0-5-beta-update.md); the course of the fight "sounds good", the numbers are Claude's). About 400 studs long and 120 thick, 50 planes in a row, flying slowly over the town: its middle at about 450 studs, never under 340. The groups of towers end at about 270, the ceiling is at 620; its way goes round the hanging planets.
 
+    **Changed after Alan played it, 2027-01-02:** no phases by the clock any more; how it goes now is on [the modes' page](../systems/day-modes.md).
+
     | Time | What happens |
     |---|---|
     | 0:00 | A normal free-for-all. The school bell rings, the blimp comes in through the window |

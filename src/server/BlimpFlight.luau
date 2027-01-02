@@ -14,27 +14,28 @@ local Blimp = {}
 Blimp.__index = Blimp
 
 -- What a pilot does to it a second: the guns' damage a second fired without a pause, times this share (in range, on the trigger, hitting).
--- ponytail: guessed, not measured; it only sets the plates' and guns' health, the propellers and the balloon go by what the room really did
-local SHARE = 0.12
+-- It sets what every part holds, so that a usual room has it down in four to five minutes.
+local SHARE = 0.075 -- (measured 2027-01-02: eleven bots did 69 a second, 0.076)
 local BY_LEVEL = { 0.5, 0.8, 1, 1.25 } -- times that, by the pilot's level (PilotRating, 1 to 4; bots by their tier)
 local UNKNOWN = 2 -- the level of a player without a number yet
 
 local SEEN = 700 -- studs from its middle: further off no gun looks
 local STAPLE_GAP = 0.09 -- seconds between the shots of a burst
 local MISS = { 18, 40 } -- studs a miss goes past the plane
-local DODGE = 25 -- studs: a plane this far from where the pencil was aimed has flown out of its way
+local DODGE = 14 -- studs: a plane this far from where the shot was aimed has flown out of its way
 local WIND_FOR = 0.25 -- seconds one push lasts (it is given anew ten times a second)
 
 local NEAR = 300 -- studs from the middle: planes further off can't touch it (it is 400 long)
 -- Bots: they fly at a part, turn off this near to it, and come back from this far or after so many seconds.
-local TURN_OFF, COME_BACK, AWAY_SECONDS = 200, 420, 4
+local TURN_OFF, COME_BACK, AWAY_SECONDS = 150, 330, 3
 local BOT_ROOM, BOT_LOOK = 45, 190 -- studs they keep from the hull, and how far ahead they mind it (further, and they never get to shoot)
-local RIVAL, RIVAL_KEPT = 120, 220 -- a rival this near is fought first, and until this far
+local RIVAL, RIVAL_KEPT = 50, 90 -- a rival this near is fought first, and until this far (120 and 220 until Alan 2027-01-02: "none of the bots are focusing on the blimp")
+local REACH = 30 -- studs from a plane's middle to its furthest corner, at most
 
 function Blimp.new(day)
 	local part = Instance.new("Part")
 	part.Name = "blimp" -- (for the crash's reason only: never in the world)
-	return setmetatable({ day = day, rules = day.rules, flight = day.flight, combat = day.combat, lost = 0, random = Random.new(), part = part, errands = {} }, Blimp)
+	return setmetatable({ day = day, rules = day.rules, flight = day.flight, combat = day.combat, lost = 0, loose = 0, random = Random.new(), part = part, errands = {} }, Blimp)
 end
 
 -- What this room is expected to do to it a second (BlimpRules' `skill`).
@@ -57,7 +58,7 @@ function Blimp:solid() return not self.day.over and Body.solid(self.rules.phase)
 -- Where it is now (worked out once a frame).
 function Blimp:frame()
 	local seconds = self.day:now() - self.rules.startedAt
-	if not self.seconds or math.abs(seconds - self.seconds) > 0.008 then self.seconds, self.place = seconds, Body.pose(seconds, self.lost) end
+	if not self.seconds or math.abs(seconds - self.seconds) > 0.008 then self.seconds, self.place = seconds, Body.pose(seconds, self.lost, self.loose) end
 	return self.place
 end
 
@@ -71,7 +72,8 @@ function Blimp:hit(attacker, part, amount, at, weapon)
 	local result = part and self.rules:damage(attacker.id, part, amount, self.day:now())
 	if not result or result.dealt <= 0 then return end
 	self.flight.records[attacker.id].hits += 1
-	self.combat:emit({ kind = "hit", owner = attacker.id, target = "blimp", damage = result.dealt, position = at, weapon = weapon })
+	self.combat:emit({ kind = "hit", owner = attacker.id, target = "blimp", damage = result.dealt, position = at, weapon = weapon,
+		part = part, left = math.round((self.rules.health[part] or 0) / self.rules.max[part] * 100), weak = result.inner or nil })
 end
 
 -- PLANES THAT FLY INTO IT (FlightService:step): the way out, or nil ----------------------------------------------------------------------------
@@ -79,7 +81,7 @@ end
 function Blimp:touch(p)
 	if p.area or p.practice or not self:solid() then return nil end
 	local frame = self:frame()
-	if (p.body.Position - frame.Position).Magnitude > NEAR then return nil end
+	if (p.body.Position - frame.Position).Magnitude > NEAR or not Body.near(frame, p.body.Position, REACH) then return nil end
 	local points = { p.body.Position }
 	local colliders = p.model:FindFirstChild("Colliders")
 	for _, piece in colliders and colliders:GetChildren() or {} do
@@ -93,12 +95,13 @@ end
 function Blimp:step(planes, now, dt)
 	local rules = self.rules
 	self.lost = Body.follow(self.lost, rules:_lost(), dt)
+	self.loose = Body.follow(self.loose, Body.loose(rules.health.balloon / rules.max.balloon), dt)
 	self.seconds = nil
 	if not self:solid() then return end
 	local frame, server = self:frame(), workspace:GetServerTimeNow()
-	if rules.phase == "ARMOR" or rules.phase == "MOTOR" then self:shoot(planes, now, server, frame) end
+	self:shoot(planes, now, server, frame)
 	for id, plane in planes do
-		local push = plane.flying and Body.wind(frame, plane.position, self.seconds, rules.phase, rules.offed)
+		local push = plane.flying and Body.wind(frame, plane.position, self.seconds, rules.offed)
 		-- ponytail: bots aren't blown about, their steering doesn't read Knock
 		if push then
 			local model = self.flight.byId[id].model
@@ -153,7 +156,7 @@ function Blimp:fire(shot)
 	local life = p.life
 	task.delay(seconds, function()
 		if self.day.blimp ~= self or self.day.over or self.flight.byId[p.id] ~= p or p.life ~= life or p.model:GetAttribute("State") ~= "FLYING" then return end
-		if weapon.id == "pencil" and (p.body.Position - aim).Magnitude > DODGE then return end
+		if (p.body.Position - aim).Magnitude > DODGE then return end
 		local at = p.body.Position
 		local dealt = self.flight:damage(p, shot.damage, "weapon", nil, { kind = "weapon", weapon = weapon.id })
 		if dealt > 0 then combat:emit({ kind = "hit", owner = "blimp", target = p.id, damage = dealt, position = at, weapon = weapon.id }) end
@@ -177,15 +180,15 @@ function Blimp:pick(p, position, frame)
 		local place = frame * Body.PLACES[name]
 		local out = place.Position - frame * Vector3.new(0, 0, Body.PLACES[name].Position.Z)
 		local way = position - place.Position
-		local cost = way.Magnitude + (out:Dot(way) < 0 and 500 or 0) - bonus + (p.seat * 37 + #name * 61 + string.byte(name, -1) * 53) % 150 -- (they spread out)
+		local cost = way.Magnitude + (out:Dot(way) < 0 and 500 or 0) - bonus + rules.health[part] / rules.max[part] * 250 + (p.seat * 37 + #name * 61 + string.byte(name, -1) * 53) % 120 -- (what is torn already first; they spread out a little)
 		if cost < least then best, least = { part = part, place = name }, cost end
 	end
 	for i = 1, N.plates do
 		local name = "plate" .. i
-		if rules.offed[name] then look("balloon", name, 250) else look(name, name, 0) end
+		if rules.offed[name] then look("balloon", name, 250) else look(name, name, 120) end
 	end
-	for i = 1, N.guns do if not rules.offed["gun" .. i] then look("gun" .. i, "gun" .. i, 50) end end
-	for i = 1, 2 do if rules.max["prop" .. i] and not rules.offed["prop" .. i] then look("prop" .. i, "prop" .. i, 200) end end
+	for i = 1, N.guns do if not rules.offed["gun" .. i] then look("gun" .. i, "gun" .. i, -60) end end
+	for i = 1, 2 do if not rules.offed["prop" .. i] then look("prop" .. i, "prop" .. i, 100) end end
 	return best
 end
 
@@ -193,7 +196,7 @@ end
 function Blimp:bot(p, position)
 	local rules = self.rules
 	local bots = self.day.rounds.bots
-	if not self:solid() or rules.phase == "ENTER" then return nil end
+	if not self:solid() then return nil end
 	local brain = bots.brains[p.id]
 	for _, other in self.flight.pilots do
 		local near = brain and brain.target == other and RIVAL_KEPT or RIVAL

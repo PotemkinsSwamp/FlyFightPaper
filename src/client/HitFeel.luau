@@ -27,7 +27,8 @@ local struck = setmetatable({}, { __mode = "k" }) -- plane -> { when you last hi
 local ripped = setmetatable({}, { __mode = "k" }) -- plane -> when a piece last came off it that no hit of yours has claimed
 
 local function paperOf(plane)
-	local look = plane and plane:FindFirstChild("Appearance")
+	if not plane then return PAPER.heavy end -- (the blimp: cardboard)
+	local look = plane:FindFirstChild("Appearance")
 	return PAPER[string.match(look and look:GetAttribute("Build") or "", "^body_(%l+)")] or PAPER.standard
 end
 local function play(paper, kind, loud, speed, length)

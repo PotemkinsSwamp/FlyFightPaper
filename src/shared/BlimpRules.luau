@@ -1,15 +1,18 @@
 -- The cardboard blimp (docs/plan/COME-BACK-TOMORROW-PLAN.md, "The cardboard blimp"): everybody for themselves, the most points from
 -- damage to the blimp wins. Its phases, parts, points, guns and course. Pure: the server flies it, the clock and the Random come from outside.
--- Phases: ENTER -> ARMOR (plates and guns) -> MOTOR (propellers) -> BALLOON -> BURST -> over.
+-- Everything on it can be shot from the first second, and comes off only when its own damage is done (Alan 2027-01-02). It comes down when the
+-- balloon is beaten (through the holes the plates leave), when both propellers are (it sinks, then bursts), or as the time is up.
+-- Phases: FIGHT -> BURST -> OVER.
 local Rules = {}
 Rules.__index = Rules
 
 Rules.NUMBERS = table.freeze({
-	armorAt = 40, motorAt = 140, balloonAt = 240, burstAt = 340, overAt = 360, -- seconds from the start
+	inside = 40, -- seconds it takes to come in and join its way
+	endAt = 340, -- it bursts by itself at the latest
+	fallSeconds = 25, -- from the last propeller to the burst: the way down
+	finale = 20, -- seconds from the burst to the end of the match
 	plates = 8, guns = 6, -- guns 1 to 3 on the left, 4 to 6 on the right
-	healthSeconds = 100, -- all plates, both propellers and the balloon each hold this many seconds of the room's damage
-	floorShare = .25, -- an idle room is never measured below this share of the expected rate
-	gunSeconds = 12, -- ponytail: the plan gives no gun health
+	plateSeconds = 12, gunSeconds = 18, propSeconds = 75, balloonSeconds = 250, -- what each holds: seconds of the room's damage, all on it
 	double = 2, -- what a hit on the balloon counts
 	bonus = 150, -- most damage to a part that comes off (ponytail: the plan gives no number)
 	takedown = 25, -- taking a rival down
@@ -17,24 +20,26 @@ Rules.NUMBERS = table.freeze({
 	high = 450, low = 340, -- studs up: before the propellers break, and with both broken
 	-- ponytail: the plan gives no oval; half widths in x and z, one lap a match, round the room's middle at 0, 0
 	ovalX = 800, ovalZ = 550, lapSeconds = 360,
-	-- A side's guns in order: how far they reach, what a hit takes, how often, how many at once, how often one hits.
+	-- A side's guns in order: how far they reach, what a hit takes, how often, how many at once, and how often one is aimed right (a plane that
+	-- turns away in time isn't hit either: BlimpFlight).
 	weapons = table.freeze({
-		table.freeze({ id = "pencil", from = 0, to = 150, damage = 40, every = 5, burst = 1, chance = .35 }), -- ponytail: chance
-		table.freeze({ id = "staple", from = 100, to = 300, damage = 3, every = 1.5, burst = 3, chance = .3 }), -- ponytail: chance
-		table.freeze({ id = "paperclip", from = 250, to = 600, damage = 12, every = 2, burst = 1, chance = 1 / 7 }),
+		table.freeze({ id = "pencil", to = 300, damage = 40, every = 4, burst = 1, chance = .6 }),
+		table.freeze({ id = "staple", to = 420, damage = 4, every = 1.5, burst = 3, chance = .55 }),
+		table.freeze({ id = "paperclip", to = 650, damage = 12, every = 2, burst = 1, chance = .5 }),
 	}),
 })
 local N = Rules.NUMBERS
-local PHASES = { { "ARMOR", N.armorAt }, { "MOTOR", N.motorAt }, { "BALLOON", N.balloonAt }, { "BURST", N.burstAt }, { "OVER", N.overAt } }
 
 -- options: { now, random, ids, skill = the damage a second this room is expected to do }
 function Rules.new(options)
 	local skill = math.max(options.skill or 0, 1)
-	local self = setmetatable({ startedAt = options.now, random = options.random, skill = skill, phase = "ENTER", nextPhase = 1,
-		health = {}, max = {}, by = {}, at = {}, offed = {}, players = {}, score = {}, dealt = {}, reached = {}, seq = 0,
-		armorDamage = 0, rate = 0, holed = false, readyAt = {}, events = {} }, Rules)
-	for i = 1, N.plates do self:_part("plate" .. i, skill * N.healthSeconds / N.plates) end
+	local self = setmetatable({ startedAt = options.now, random = options.random, skill = skill, phase = "FIGHT", burstAt = N.endAt,
+		health = {}, max = {}, by = {}, at = {}, offed = {}, why = {}, players = {}, score = {}, dealt = {}, reached = {}, seq = 0,
+		holed = false, readyAt = {}, events = {} }, Rules)
+	for i = 1, N.plates do self:_part("plate" .. i, skill * N.plateSeconds) end
 	for i = 1, N.guns do self:_part("gun" .. i, skill * N.gunSeconds) end
+	for i = 1, 2 do self:_part("prop" .. i, skill * N.propSeconds) end
+	self:_part("balloon", skill * N.balloonSeconds)
 	for _, id in options.ids or {} do self:enter(id, nil, options.now) end
 	return self
 end
@@ -49,36 +54,30 @@ function Rules:_score(id, points)
 	if math.floor(self.score[id]) > before then self.seq += 1;self.reached[id] = self.seq end
 end
 
--- A part comes off. `fell`: by itself, so no bonus.
-function Rules:_off(part, fell)
+-- A part comes off.
+function Rules:_off(part)
 	if self.offed[part] then return end
 	self.offed[part] = true
-	if part ~= "balloon" then self.health[part] = 0 end
+	self.health[part] = 0
 	local best, most = nil, 0
 	for id, damage in self.by[part] or {} do
 		if self.score[id] and (damage > most or damage == most and self.at[part][id] < self.at[part][best]) then best, most = id, damage end
 	end
-	if best and not fell then self:_score(best, N.bonus) end
-	self:_event({ kind = "off", part = part, id = best, fell = fell })
+	if best then self:_score(best, N.bonus) end
+	self:_event({ kind = "off", part = part, id = best })
 end
 
+function Rules:_burst(at) self.burstAt = math.min(self.burstAt, at - self.startedAt) end -- (seconds from the start)
 function Rules:_advance(now)
-	while PHASES[self.nextPhase] and now - self.startedAt >= PHASES[self.nextPhase][2] do
-		local phase = PHASES[self.nextPhase][1]
-		self.nextPhase += 1
-		self.phase = phase
-		self:_event({ kind = "phase", phase = phase })
-		if phase == "MOTOR" then
-			self.rate = math.max(self.armorDamage / (N.motorAt - N.armorAt), self.skill * N.floorShare)
-			for i = 1, 2 do self:_part("prop" .. i, self.rate * N.healthSeconds / 2) end
-		elseif phase == "BALLOON" then
-			self:_part("balloon", self.rate * N.healthSeconds * N.double) -- ponytail: hits through a hole before this don't wear it down
-			for i = 1, N.plates do self:_off("plate" .. i, true) end
-			for i = 1, N.guns do self:_off("gun" .. i, true) end
-		elseif phase == "BURST" then
-			self:_off("balloon", false) -- ponytail: bursting by itself still pays whoever did the most to it
-			self.health.balloon = 0
-		end
+	local seconds = now - self.startedAt
+	if self.phase == "FIGHT" and seconds >= self.burstAt then
+		self.phase = "BURST"
+		self:_event({ kind = "phase", phase = "BURST" })
+		self:_off("balloon") -- (bursting by itself still pays whoever did the most to it)
+	end
+	if self.phase == "BURST" and seconds >= self.burstAt + N.finale then
+		self.phase = "OVER"
+		self:_event({ kind = "phase", phase = "OVER" })
 	end
 end
 
@@ -103,28 +102,26 @@ function Rules:damage(id, part, amount, now)
 	self:_advance(now)
 	local inner = part == "balloon"
 	local result = { dealt = 0, off = false, inner = inner }
-	if not self.score[id] or not (amount > 0) or self.phase == "ENTER" or self.phase == "BURST" or self.phase == "OVER" then return result end
-	local health, taken, dealt = self.health[part], 0, 0
-	if inner then
-		if not (self.holed or self.phase == "BALLOON") then return result end
-		taken, dealt = amount, amount * N.double -- still counts when it is beaten early
-		if health then self.health.balloon = math.max(health - dealt, 0) end
-	else
-		if not health or health <= 0 then return result end
-		taken = math.min(amount, health)
-		dealt, self.health[part] = taken, health - taken
-	end
-	if self.phase == "ARMOR" then self.armorDamage += taken end
+	local health = self.health[part]
+	if not self.score[id] or not (amount > 0) or self.phase ~= "FIGHT" or not health or health <= 0 or inner and not self.holed then return result end
+	local times = inner and N.double or 1
+	local dealt = math.min(amount * times, health)
+	self.health[part] = health - dealt
 	self.by[part], self.at[part] = self.by[part] or {}, self.at[part] or {}
 	self.seq += 1
-	self.by[part][id], self.at[part][id] = (self.by[part][id] or 0) + taken, self.seq
+	self.by[part][id], self.at[part][id] = (self.by[part][id] or 0) + dealt, self.seq
 	self.dealt[id] += dealt
 	self:_score(id, dealt)
 	result.dealt = dealt
-	if self.health[part] and self.health[part] <= 0 and not self.offed[part] then
-		result.off = true
+	if self.why[id] ~= "torn" then self.why[id] = inner and "weak" or self.why[id] or "dent" end -- (what the points are for, on the screen)
+	if self.health[part] <= 0 then
+		result.off, self.why[id] = true, "torn"
 		if string.sub(part, 1, 5) == "plate" then self.holed = true end
-		self:_off(part, false)
+		if inner then self:_burst(now);self:_advance(now)
+		else
+			self:_off(part)
+			if self.offed.prop1 and self.offed.prop2 then self:_burst(now + N.fallSeconds) end
+		end
 	end
 	return result
 end
@@ -187,7 +184,7 @@ end
 function Rules:shots(now, planes, muzzles)
 	self:_advance(now)
 	local shots = {}
-	if self.phase ~= "ARMOR" and self.phase ~= "MOTOR" then return shots end
+	if self.phase ~= "FIGHT" then return shots end
 	for i = 1, N.guns do
 		local gun = "gun" .. i
 		local weapon, muzzle = N.weapons[(i - 1) % #N.weapons + 1], muzzles[gun]
@@ -196,7 +193,7 @@ function Rules:shots(now, planes, muzzles)
 			for id, plane in planes do
 				local way = plane.position - muzzle.position
 				local far = way.Magnitude
-				if plane.flying and far >= weapon.from and far <= weapon.to and far < nearest and way:Dot(muzzle.facing) > 0 then target, nearest = id, far end
+				if plane.flying and far <= weapon.to and far < nearest and way:Dot(muzzle.facing) > 0 then target, nearest = id, far end
 			end
 			if target then
 				self.readyAt[gun] = now + weapon.every
@@ -219,18 +216,17 @@ function Rules.course(seconds, lost)
 end
 
 function Rules:_lost()
-	if not self.max.prop1 then return 0 end
 	return 1 - (self.health.prop1 + self.health.prop2) / (self.max.prop1 + self.max.prop2)
 end
 
 function Rules:place(now) return Rules.course(now - self.startedAt, self:_lost()) end
 
--- health: each part's share left, 0 to 1 (a part not open yet isn't listed).
+-- health: each part's share left, 0 to 1. burstAt: seconds from the start.
 function Rules:snapshot(now)
 	local health, top = {}, {}
 	for part, left in self.health do health[part] = left / self.max[part] end
 	for i, id in self:top(3) do top[i] = { id = id, points = math.floor(self.score[id]) } end
-	return { phase = self.phase, startedAt = self.startedAt, left = math.max(self.startedAt + N.overAt - now, 0), lost = self:_lost(), health = health, top = top }
+	return { phase = self.phase, startedAt = self.startedAt, left = math.max(self.startedAt + self.burstAt - now, 0), burstAt = self.burstAt, lost = self:_lost(), health = health, top = top }
 end
 
 return Rules

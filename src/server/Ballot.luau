@@ -111,7 +111,7 @@ function Ballot:act(player, action, mode)
 	local vote = self.vote
 	if not vote or type(mode) ~= "string" or not self.rounds.joined[player] then return end
 	if action == "vote" then vote:vote(tostring(player.UserId), mode)
-	elseif not self:beginners() and self:released()[mode] then
+	elseif not self:beginners() and self:ready()[mode] then -- (paid: anything of the week, its day come or not; Alan 2027-01-02)
 		if self:own(player) > 0 then self:queueUp(player, mode)
 		else
 			self.wanted[player] = mode
@@ -157,7 +157,7 @@ function Ballot:tell()
 	end
 	view.seconds = nil
 	view.endsAt = math.round((workspace:GetServerTimeNow() + vote.endsAt - now) * 2) / 2
-	view.day, view.sell, view.queue = self:day(), list(self:released()), {}
+	view.day, view.sell, view.queue = self:day(), list(self:ready()), {}
 	local behind = vote.chosen and 1 or 0 -- (chosen already: the first in line is the match after)
 	local waiting = self.queue:list()
 	for _, pick in waiting do table.insert(view.queue, { mode = pick.mode, name = pick.name }) end
