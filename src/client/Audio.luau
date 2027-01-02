@@ -31,6 +31,8 @@ local definitions={
  -- On Various Engine Parts 3", "Metal 50 Gallon Drum 4"; starts from their waveforms. Loudness is Claude's guess, Alan's to set by ear.
  blimp_staple={9117054014,.6,1.3,.3,start=.4,also="blimp_thump1"},blimp_paperclip={9125551264,.65,1.5,1.1,start=.04,also="blimp_thump2"},
  blimp_pencil={"impact_explosion_03.mp3",.8,2,1.6,also="blimp_drum"},blimp_drum={9116502787,.5,1.8,1.6,start=.24},
+ -- Its motors, all match, louder at the end (BlimpWins): the booster's toy motor at half speed, far bigger.
+ blimp_motor={9120213846,.5,.6,7,start=1.5,loop={1.5,6}},
  blimp_thump1={9113564868,.5,1.6,.35,start=.03},blimp_thump2={9113564868,.4,2,.4,start=.03},
  -- The other Mythicals' shots, the UFO's way: each begun at its loud part and set to the pellet's loudness (peaks
  -- read in Play with PlaybackLoudness; its volume is the pellet's peak over its own). Alan's picks by ear: the Dragon's
@@ -295,6 +297,12 @@ function Audio.blimpShot(weapon,position)
  for _,each in {name,definitions[name].also} do
   local sound=Audio.play(each,position,BLIMP_HEARING);if sound then sound.RollOffMinDistance=BLIMP_FULL end
  end
+end
+-- Its motors, from `part` at its tail: how loud, 0 to 1 (again and again; the first time starts it).
+function Audio.blimpMotor(part,level)
+ local sound=part:FindFirstChild("Ride")
+ if not sound then Audio.ride("blimp_motor",part);sound=part.Ride;sound.RollOffMinDistance,sound.RollOffMaxDistance=180,1400 end
+ sound.Volume=definitions.blimp_motor[3]*level*(Root:GetAttribute("SoundVolume") or 1)
 end
 function Audio.shot(weapon,plane,position,reach)
  local own=require(script.Parent.FireShot).themed(plane,weapon)

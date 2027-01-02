@@ -236,6 +236,7 @@ function DevTools.menu(initialCategory)
 			{ "Next: Gold Rush", function() round("devMode", "GOLD") end },
 			{ "Next: Last Plane", function() round("devMode", "LAST") end },
 			{ "Next: Blimp", function() round("devMode", "BLIMP") end },
+			{ "The blimp wins (in 40 s)", function() round("devMode", "BLIMPEND") end },
 			{ "Airspace: next zone spot", function() round("devMode", "NEXTSPOT") end },
 			-- The combo chain in the Hangar Range (which pays no points): its folds act out the chain on screen (ScorePopups).
 			{ function() return "Range combos: " .. (player:GetAttribute("DevRangeCombo") and "on" or "off") end,

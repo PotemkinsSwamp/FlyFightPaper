@@ -338,6 +338,7 @@ end
 local function burst(quiet)
 	if gone.balloon then return end
 	gone.balloon = true
+	if fixed[1] then Audio.still(fixed[1].part) end -- (the motors)
 	clearWinds()
 	for name in table.clone(plates) do off(name, quiet) end
 	for name in table.clone(guns) do off(name, quiet) end
@@ -380,6 +381,18 @@ local function whizz(from, since)
 	return V(math.clamp(at.X, -1250, 1250), math.clamp(at.Y, 330, 570), math.clamp(at.Z, -950, 950)), 1 - 0.7 * share
 end
 
+-- Where it is at `seconds` from the start: on its way, or flying off when it has won.
+local function pose(seconds)
+	if last.phase ~= "FIGHT" and not last.burstAt then return Body.wonPose(math.max(seconds - N.endAt, 0), lost, loose), true end
+	return Body.pose(seconds, lost, loose)
+end
+-- For the film of its win (BlimpWins): where it is now, and its motors' loudness (0 to 1; quieter with each propeller gone).
+function BlimpWorld.place() return folder and pose(workspace:GetServerTimeNow() - last.startedAt) end
+function BlimpWorld.motor(level)
+	local tail = folder and not gone.balloon and fixed[1] and fixed[1].part
+	if tail then Audio.blimpMotor(tail, level * ((props.prop1 and 0.5 or 0) + (props.prop2 and 0.5 or 0))) end
+end
+
 local function step(dt)
 	frame += 1
 	local seconds = workspace:GetServerTimeNow() - last.startedAt
@@ -403,9 +416,9 @@ local function step(dt)
 			local down = math.clamp((since - WHIZZ) / DROP, 0, 1)
 			move(skin, CFrame.new(TOWER + V(0, 40 * (1 - down * down), 0)) * CFrame.Angles(0, 0.4 + (1 - down) * 2, 0.15 * math.sin(down * 9) * (1 - down)) * skinTurn)
 		end
-	elseif not low or frame % 2 == 0 then -- (a slow device moves it every second frame: it drifts 12 studs a second)
-		if low then dt *= 2 end
-		local hull = Body.pose(seconds, lost, loose)
+	elseif not low or frame % 2 == 0 or last.phase ~= "FIGHT" then -- (a slow device moves it every second frame: it drifts 12 studs a second)
+		if low and last.phase == "FIGHT" then dt *= 2 end
+		local hull = pose(seconds)
 		if seconds >= lookAt or seconds < lookAt - 1 then lookAt = seconds + LOOK_EVERY;aim(hull) end
 		for _, each in fixed do if each.part.Parent then move(each.part, hull * each.rel) end end
 		for _, each in plates do

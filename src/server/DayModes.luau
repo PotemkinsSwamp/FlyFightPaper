@@ -33,7 +33,8 @@ function Day:begin(mode)
  local now,ids,teams=self:now(),{},{}
  for id,p in pairs(self.flight.byId) do if p.identity and not p.practice and not p.area then table.insert(ids,id);teams[id]=COLOUR[p.team];self.known[id]=true end end
  table.sort(ids)
- local options={now=now,random=Random.new(),ids=ids,teams=teams,room={x=World.width_studs,z=World.depth_studs},spots=SPOTS}
+ local late=mode=="BLIMP" and self.late and 300 or 0;self.late=nil -- (the Dev menu's "Blimp: the last 40 seconds")
+ local options={now=now-late,random=Random.new(),ids=ids,teams=teams,room={x=World.width_studs,z=World.depth_studs},spots=SPOTS}
  if mode=="HOMEWORK" then options.middle,options.desks=self:open(MIDDLE),self:handIns() end
  if mode=="BLIMP" then options.skill=BlimpFlight.skill(self.flight,ids) end
  self.mode,self.rules,self.steppedAt=mode,Rules.new(options),nil

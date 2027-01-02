@@ -632,10 +632,13 @@ function Service:destroy(p,how,cause)
  p.refoldAt=nil
  -- A player's own plane in a match may be sent straight back up (Service:again); LaunchFrom shows them the buttons.
  -- (One life a round: one button, to the glass box: QuickLaunch.)
- local own=p.player and not p.duel and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
+ local show=how and how.kind=="won" -- (the blimp has won, BlimpFlight finale: nobody's crash, and down until the break)
+ if show then p.respawnAt=math.huge end
+ local own=p.player and not show and not p.duel and not p.practice and not p.drill and not p.gentle and not (how and (how.kind=="fresh" or how.kind=="left"))
  p.asked,p.quick=nil,nil;p.againFrom=own and workspace:GetServerTimeNow()+Gameplay.combat.quick_launch_after_seconds or nil
  p.model:SetAttribute("LaunchFrom",p.againFrom)
  if p.padKey then self.padReservations[p.padKey]=nil;p.padKey=nil end
+ if show then p.model:SetAttribute("LaunchFrom",nil);return end
  local record=self.records[p.id];record.deaths+=1
  if cause=="weapon" then record.weaponDeaths+=1 elseif cause=="collision" then record.collisionDeaths+=1 end
  -- Lessons count what the player has folded: practice target planes and the Pals.

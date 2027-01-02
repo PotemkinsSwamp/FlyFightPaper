@@ -45,6 +45,11 @@ local function flat(at) return V(at.x, at.y, at.z), V(-math.sin(at.yaw), 0, -mat
 local JOIN, JOIN_WAY = flat(Rules.course(N.inside, 0))
 local JOIN_SPEED = (flat(Rules.course(N.inside + 0.05, 0)) - flat(Rules.course(N.inside - 0.05, 0))).Magnitude / 0.1
 
+local function lurch(seconds, loose)
+	if loose == 0 then return CFrame.identity end
+	return CFrame.new(LURCH * loose * math.sin(seconds * 0.9), LURCH * 0.6 * loose * math.sin(seconds * 1.3 + 1), LURCH * loose * math.sin(seconds * 0.7 + 2))
+		* CFrame.Angles(ROLL * 0.4 * loose * math.sin(seconds * 0.8 + 1), 0, ROLL * loose * math.sin(seconds * 1.1))
+end
 -- `loose` (0 to 1): how badly it lurches, its balloon leaking.
 function Body.pose(seconds, lost, loose)
 	if seconds < N.inside then
@@ -58,9 +63,17 @@ function Body.pose(seconds, lost, loose)
 	end
 	local at = Rules.course(seconds, lost)
 	local place = CFrame.new(at.x, at.y, at.z) * CFrame.Angles(0, at.yaw, 0)
-	if not loose or loose == 0 then return place end
-	return place * CFrame.new(LURCH * loose * math.sin(seconds * 0.9), LURCH * 0.6 * loose * math.sin(seconds * 1.3 + 1), LURCH * loose * math.sin(seconds * 0.7 + 2))
-		* CFrame.Angles(ROLL * 0.4 * loose * math.sin(seconds * 0.8 + 1), 0, ROLL * loose * math.sin(seconds * 1.1))
+	return not loose and place or place * lurch(seconds, loose)
+end
+-- It has won (client BlimpWins films it): `u` seconds after the end of the match's clock. On along the same way, faster and faster, down low over the east
+-- side's bare floor, where the camera stands, and up again and off over the town.
+local FAST, DIP = 7.5, 130 -- times its usual 12 studs a second, and how far down it comes
+function Body.wonPose(u, lost, loose)
+	local x = math.max((u - 1) / 2, 0)
+	local more = x < 1 and x ^ 3 - x ^ 4 / 2 or x - 0.5
+	local a, b = math.clamp((u - 1) / 5.5, 0, 1), math.clamp((u - 7.5) / 6, 0, 1)
+	local dip = DIP * (1 - lost * 0.8) * (a * a * (3 - 2 * a) - 0.8 * b * b * (3 - 2 * b))
+	return CFrame.new(0, -dip, 0) * Body.pose(N.endAt + u + more * 2 * (FAST - 1), lost) * lurch(N.endAt + u, loose or 0) * CFrame.Angles(math.rad(6) * 4 * (b * (1 - b) - a * (1 - a)), 0, 0)
 end
 function Body.follow(lost, to, dt) return lost + math.clamp(to - lost, -Body.SINK * dt, Body.SINK * dt) end
 

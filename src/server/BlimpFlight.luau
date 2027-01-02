@@ -30,6 +30,8 @@ local NEAR = 300 -- studs from the middle: planes further off can't touch it (it
 local TURN_OFF, COME_BACK, AWAY_SECONDS = 150, 330, 3
 local BOT_ROOM, BOT_LOOK = 45, 190 -- studs they keep from the hull, and how far ahead they mind it (further, and they never get to shoot)
 local RIVAL, RIVAL_KEPT = 50, 90 -- a rival this near is fought first, and until this far (120 and 220 until Alan 2027-01-02: "none of the bots are focusing on the blimp")
+-- It has won: who comes down when (people first), and how long one gun after the other goes on firing.
+local FALL_FROM, FALL_EACH, FIRES_FOR = 0.35, 0.12, 6
 local REACH = 30 -- studs from a plane's middle to its furthest corner, at most
 
 function Blimp.new(day)
@@ -58,7 +60,10 @@ function Blimp:solid() return not self.day.over and Body.solid(self.rules.phase)
 -- Where it is now (worked out once a frame).
 function Blimp:frame()
 	local seconds = self.day:now() - self.rules.startedAt
-	if not self.seconds or math.abs(seconds - self.seconds) > 0.008 then self.seconds, self.place = seconds, Body.pose(seconds, self.lost, self.loose) end
+	if not self.seconds or math.abs(seconds - self.seconds) > 0.008 then 
+		self.seconds = seconds
+		self.place = self.rules.phase == "WON" and Body.wonPose(seconds - N.endAt, self.lost, self.loose) or Body.pose(seconds, self.lost, self.loose)
+	end
 	return self.place
 end
 
@@ -99,6 +104,7 @@ function Blimp:step(planes, now, dt)
 	self.seconds = nil
 	if not self:solid() then return end
 	local frame, server = self:frame(), workspace:GetServerTimeNow()
+	if rules.phase == "WON" then self:finale(planes, self.seconds - N.endAt, frame);return end
 	self:shoot(planes, now, server, frame)
 	for id, plane in planes do
 		local push = plane.flying and Body.wind(frame, plane.position, self.seconds, rules.offed)
@@ -108,6 +114,44 @@ function Blimp:step(planes, now, dt)
 			model:SetAttribute("Knock", push);model:SetAttribute("KnockUntil", server + WIND_FOR)
 		end
 	end
+end
+
+-- Nobody brought it down (Alan 2027-01-02): all its guns fire and every plane in the air comes down, for show: no crash on anybody's card.
+-- One gun a step, so a message never carries too many shots to arrive.
+function Blimp:finale(planes, u, frame)
+	local order = {}
+	for id, plane in planes do if plane.flying then table.insert(order, id) end end
+	local function person(id) return self.flight.byId[id].player ~= nil end
+	table.sort(order, function(a, b) if person(a) ~= person(b) then return person(a) end;return a < b end)
+	if not self.falls then
+		self.flight:setSafe(true)
+		self.falls, self.gun = {}, 0
+		for i, id in order do self.falls[id] = FALL_FROM + (i - 1) * FALL_EACH end
+	end
+	if u < FIRES_FOR then
+		for _ = 1, N.guns do
+			self.gun = self.gun % N.guns + 1
+			if not self.rules.offed["gun" .. self.gun] then
+				local from, facing = Body.axle(frame, self.gun)
+				local p = self.flight.byId[order[1]]
+				local way = p and p.body.Position - from
+				if not way or way.Unit:Dot(facing) < 0.2 then way = facing + Vector3.new(0, -0.35, 0) + self.random:NextUnitVector() * 0.35 end
+				self:show(self.gun, self.flight.catalog:get(N.weapons[(self.gun - 1) % #N.weapons + 1].id), from, way.Unit)
+				break
+			end
+		end
+	end
+	for _, id in order do
+		if u >= (self.falls[id] or 0) then self.flight:destroy(self.flight.byId[id], { kind = "won" }, "weapon") end
+	end
+end
+
+-- A shot of its own, as the screens draw it.
+function Blimp:show(slot, weapon, from, way, seconds)
+	local now, combat = workspace:GetServerTimeNow(), self.combat
+	combat.serial += 1
+	combat:emit({ kind = "shot", id = combat.serial, owner = "blimp", slot = slot, weapon = weapon.id, position = from + way * Body.BARREL, direction = way,
+		speed = weapon.projectile_speed, expires = now + (seconds or weapon.lifetime), time = now })
 end
 
 function Blimp:shoot(planes, now, server, frame)
@@ -148,10 +192,7 @@ function Blimp:fire(shot)
 		local side = way:Cross(self.random:NextUnitVector())
 		way = (aim + (side.Magnitude > 0.01 and side.Unit or Vector3.yAxis) * self.random:NextNumber(MISS[1], MISS[2]) - from).Unit
 	end
-	local now = workspace:GetServerTimeNow()
-	combat.serial += 1
-	combat:emit({ kind = "shot", id = combat.serial, owner = "blimp", slot = slot, weapon = weapon.id, position = from + way * Body.BARREL, direction = way,
-		speed = weapon.projectile_speed, expires = now + (shot.hit and seconds or math.min(seconds * 1.6, weapon.lifetime)), time = now })
+	self:show(slot, weapon, from, way, shot.hit and seconds or math.min(seconds * 1.6, weapon.lifetime))
 	if not shot.hit then return end
 	local life = p.life
 	task.delay(seconds, function()

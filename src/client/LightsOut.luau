@@ -57,6 +57,8 @@ local function dim(k)
 	end
 end
 
+LightsOut.dim, LightsOut.restore, LightsOut.TINT = dim, restore, TINT -- (BlimpWins: the same night)
+
 local function hide()
 	restore()
 	night = 0
@@ -214,7 +216,7 @@ end
 
 local function heard()
 	local view = DayState.view
-	if not view or view.mode ~= "LAST" then stop(); destroy(); return end
+	if not view or view.mode ~= "LAST" then stop(); if folder then destroy() end; return end -- (never built: whoever else dims, BlimpWins, is left alone)
 	if view.phase ~= "FIGHT" or view.over then stop(); hide(); return end
 	if connection then return end
 	local clock = 0

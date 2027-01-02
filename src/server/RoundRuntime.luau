@@ -186,7 +186,8 @@ function Runtime.new(flight,combat,bots,profiles,commerce)
    self.trial=self.trial or {}
    for path,n in type(value)=="table" and value or {} do self.trial[path]=n end
    Root:SetAttribute("Balance",Http:JSONEncode(Balance.apply(self.trial)))
-  elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT") then
+  elseif action=="devMode" and player:GetAttribute("Dev")==true and (MatchRules.mode(value) or value=="NEXTSPOT" or value=="BLIMPEND") then
+   self.day.late=value=="BLIMPEND";if self.day.late then value="BLIMP" end -- (Blimp Battle, begun 40 s before its end)
    -- Studio test mode: the next round uses this mode, and a running round ends now so the switch is quick.
    -- "NEXTSPOT" (Alan 2026-10-16): Airspace with the zone held still; each click moves it to the next spot, so every
    -- spot can be seen in one round. From another mode, the first click starts an Airspace round on spot 1.

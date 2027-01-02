@@ -35,6 +35,8 @@ local function slip(gui, name, paper, turn, w, h, text, size)
 	return { frame = frame, scale = scale }
 end
 
+LastShot.slip = slip -- (BlimpWins)
+
 local function stop()
 	local s = now
 	if not s then return end

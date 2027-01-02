@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [The new main menu, the Launch Desk, is built](handoff-2027-01-02-0630-beta-lane-launch-desk-built.md). Synced into the FFP Test Studio window, not saved; 389 is online there. Next: the save on Alan's go, his look at the menu, then his yes on the blimp's win. Holds: publish, saves, uploads, a Play while he is at the PC, products, the public game.
-Previous (beta): [The winners on the tower are smaller and further in](handoff-2027-01-02-0436-beta-lane-tower-winners-refit.md)
+★ START HERE (beta): [The blimp's win is built](handoff-2027-01-02-0810-beta-lane-blimp-wins.md). Synced into the FFP Test Studio window, not saved; 389 is online there. Next: the save on Alan's go, his look at the blimp's win and the new menu. Holds: publish, saves, uploads, a Play while he is at the PC, products, the public game.
+Previous (beta): [The new main menu, the Launch Desk, is built](handoff-2027-01-02-0630-beta-lane-launch-desk-built.md)
 
 
 

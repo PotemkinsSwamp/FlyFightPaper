@@ -34,6 +34,21 @@ function Spec.run()
 		end
 		assert(through, "it never came through the window")
 	end)
+	test("blimp: when it has won it flies on without a jump, comes down low by the camera, and goes off over the town", function()
+		for _, lost in { 0, 0.5, 1 } do
+			local before = Body.pose(N.endAt - 0.1, lost, 0.5)
+			local lowest = math.huge
+			for i = 0, N.won * 10 + 80 do
+				local place = Body.wonPose(i / 10, lost, 0.5)
+				assert((place.Position - before.Position).Magnitude < 14, "a jump at " .. i / 10)
+				assert(before.LookVector:Dot(place.LookVector) > 0.999, "it jerks round at " .. i / 10)
+				lowest = math.min(lowest, place.Position.Y)
+				before = place
+			end
+			assert(lowest > 290 and lowest < 335, "down to " .. lowest) -- (the hull is 71 deep; the highest thing under its way is 231)
+		end
+		assert((Body.wonPose(7, 0).Position * Vector3.new(1, 0, 1) - Vector3.new(752, 0, 188)).Magnitude < 40, "not by the camera")
+	end)
 	test("blimp: it lurches more the looser it is, and never far", function()
 		local still, loose = Body.pose(290, 0.4), Body.pose(290, 0.4, 1)
 		assert(Body.pose(290, 0.4, 0) == still and (still.Position - Body.pose(290, 0.4, 0.05).Position).Magnitude < 2)

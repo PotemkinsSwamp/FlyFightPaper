@@ -39,7 +39,7 @@ local function hide(model, hidden)
 end
 
 -- Loose copies of the plane's visible parts (wings, body, nose, tail, weapons) to animate.
-local function pieces(model)
+local function pieces(model, into)
 	local out = {}
 	local look = model:FindFirstChild("Appearance")
 	for _, part in ipairs(look and look:GetDescendants() or {}) do
@@ -50,12 +50,14 @@ local function pieces(model)
 			end
 			copy.Anchored, copy.CanCollide, copy.CanQuery, copy.CanTouch = true, false, false, false
 			copy.LocalTransparencyModifier = 0
-			copy.Parent = folder
+			copy.Parent = into or folder
 			table.insert(out, copy)
 		end
 	end
 	return out
 end
+
+Deaths.pieces = pieces -- (BlimpWins)
 
 local function centreOf(model)
 	local body = model:FindFirstChild("Root")

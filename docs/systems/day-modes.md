@@ -24,14 +24,15 @@ day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BAC
   8 seconds later somewhere else. A heart stands over them while you are hurt. None in overtime.
 - **The blimp** ([his notes](../playtests/2027-01-02-alans-blimp.md)): everything on it can be shot from the first second and falls only by its own damage. Three ways to the end: the
   balloon beaten through the holes (double damage), both propellers gone (it sinks for 25 seconds, then bursts), or neither by 5:40: then **the blimp wins**, it does not burst, and nobody gets the winners' scene
-  (how its win looks: beats to Alan first; until then it flies on for 14 seconds and the card says so). Its guns have large sounds of their own. Bots alone bring it down in about 4 minutes. Its guns
+  (built 2027-01-02, `BlimpWins`, his five beats: the room darkens and its motors get louder in the last 30 seconds; all its guns fire and every flying plane comes down, which counts as nobody's crash;
+  a low camera by the desks at the east end as it comes through falling paper; "THE BLIMP WINS!"; the report card over the same view, paid by damage as always). Dev button: "The blimp wins (in 40 s)". Its guns have large sounds of their own. Bots alone bring it down in about 4 minutes. Its guns
   shoot from the start; a shot misses whoever has turned 14 studs away. Health comes from the room's pilots and guns (`Blimp.skill`, measured with eleven bots). `BlimpBar` shows the part you hit.
 - **Guided eraser:** four corners in place of the ring; in a crowd it goes back to the plane it had locked last, for 20 seconds.
 - **FREE HANGAR** hangs over a free desk's empty hangar in a player's first 5 matches, like YOUR HANGAR; the floating "Pad open" note is gone.
 
-His choices of 2027-01-02, all built but the blimp's win: [the modes after the playtest](../decisions/2027-01-02-the-modes-after-the-playtest.md).
+His choices of 2027-01-02, all built: [the modes after the playtest](../decisions/2027-01-02-the-modes-after-the-playtest.md).
 
-**Open:** how the blimp's win looks (beats sent to him). The Homework Turn-In card is uploaded and in the game; all of this is saved in FFP Test (version 425), not published. **Not provable in the hidden copy:** characters in the glass box (it has none).
+**Open:** the blimp's win as Alan sees it (played in the hidden copy on PC and phone shape and in low mode; its motors not heard by anybody yet). The Homework Turn-In card is uploaded and in the game; saved in FFP Test (version 425), not published; the tower refit, the new menu and the blimp's win are synced there, not saved. **Not provable in the hidden copy:** characters in the glass box (it has none).
 
 ### Before that (2027-01-01)
 Built for January 7. In FFP Test since 2027-01-01, 16:42; not in the public game. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with
@@ -92,6 +93,7 @@ homework in six slices, three ink splashes and the blimp come from `assets/model
 | `src/shared/BlimpBody.luau` | The blimp's shape: where it is by the clock, what a shot or a plane touches, its wind. `tests/unit/BlimpBody.spec.luau` |
 | `src/server/BlimpFlight.luau` | The blimp on the server: hits, crashes, its guns, its wind, how bots attack it |
 | `src/client/BlimpWorld.luau` | The blimp as each screen draws it: the window, torn holes, loose plates, parts coming off, the balloon let go at the end |
+| `src/client/BlimpWins.luau` | The blimp's win: the last 30 seconds' dark and motors, and the scene |
 | `src/client/BlimpBar.luau` | What you are hitting on the blimp and how much is left |
 | `src/shared/ClassSchedule.luau` | Which mode is on which day. `tests/unit/ClassSchedule.spec.luau` |
 | `src/server/Ballot.luau` | What is played next: the day's mode, the vote, the paid picks, for the room and its screens |
