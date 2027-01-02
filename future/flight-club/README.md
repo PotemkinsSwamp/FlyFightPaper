@@ -1,6 +1,6 @@
 # Flight Club | Local walkthrough
 
-[Current design notes for Claude](DESIGN.md) and [local verification](../../docs/playtests/2027-01-01-flight-club-test-sync.md).
+[New Menu, Update 1 conceptual](NEW-MENU.md#update-1-conceptual) and [local verification](../../docs/playtests/2027-01-01-flight-club-test-sync.md).
 
 ## Where it stands
 

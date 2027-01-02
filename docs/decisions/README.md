@@ -1,5 +1,7 @@
 # Decisions
 
+- [2027-01-02 New Menu](2027-01-02-new-menu.md)
+
 - [2027-01-01 Ground locations for Flight Club](2027-01-01-flight-club-ground.md)
 
 - [2027-01-01 Flight Club plaza, deck positions and concept photography](2027-01-01-flight-club-plaza.md)

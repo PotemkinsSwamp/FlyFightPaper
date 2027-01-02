@@ -1,4 +1,4 @@
-# FFP UPD 1 | Private test | January 1
+# FFP UPD 1 | Private test | January 2
 
 ## Since Alan last checked
 
@@ -20,7 +20,7 @@ Review the [backlog](../future/update-one/BACKLOG.md) and [integration gates](..
 
 ## Waiting on Alan
 
-- Try 2 for Bell, 3 for Volcano and 1 for Desk. Check your Hangar plane and the duel pads. See the [working file for Claude](../future/flight-club/DESIGN.md).
+- Review the [0.5 Beta Launch Desk concepts](../future/flight-club/NEW-MENU.md#05-beta-menu-change). Flight Club is a later social lobby concept. Beginner entry remains undecided.
 
 - Check Snow Day on a phone in a blizzard. Watch the ice warnings and the snowman as you approach.
 
