@@ -3,7 +3,26 @@
 ## What the player sees
 Computer pilots fill empty seats so a match always has up to 12 planes. They fly with the same controls and limits as you, can't see behind them, and come in skill levels (rookie, regular, veteran) with separate personalities and quirks. They never wear an "AI" label. New players face rookies until they graduate.
 
-## Where it stands (2026-11-08)
+## Where it stands (2027-01-01)
+**Bots defend themselves like people (built 2027-01-01, not published; [decision](../decisions/2027-01-01-bots-defend-themselves.md)).** Alan, after beating the hardest ones easily:
+"If you start shooting them, they start running away in a straight line." True, for every skill: with you close behind, a bot flew straight on for two seconds ("extend"), and after one
+dodge it cruised on for two to five. Real matches agreed: once hit, the best bots folded after 3.5 s, rookies after 6.8, and people won about 64% of their fights against every skill.
+- **Shot at, a bot keeps manoeuvring until the shots have stopped** for `shaken_seconds` (2 to 3.2), with `hesitate_seconds` between two moves (rookies up to 1.5, aces none), swinging
+  from side to side where it has to get somewhere (`weave`). Nobody flies a ruler line under fire.
+- **It stamps on the brake in its turn** when you are close behind, so you fly past into its guns (`overshoot`: rookies 8%, aces 85% of their moves), with the same brake drift as yours.
+  The moment you are in its sights again, the guns come first (`turned`).
+- **It fights back more:** rookies 50%, regulars 75%, veterans 90%, aces always; in a duel everybody always.
+- **Before a ram it guesses:** how big your plane is and how damaged it looks, wrong by up to half (rookies) or a tenth (aces) (`misjudge`, `BotService:guess`). Until now it knew what your
+  kind of plane holds to the point. And a bot that likes ramming goes for it now and then, not every time a plane looks hurt (`wantsRam`).
+- **Against a beginner nothing of this is new** except that bots swing a little: `BeginnerRules` keeps its one dodge and then flying on.
+Measured offline, 300 duels each in a small map with towers (the real brain and flight rules, one plane, Pellets; the "person" turns fully, hits about 30%, and does not defend itself):
+
+| The person wins against | rookie | regular | veteran | ace |
+|---|---|---|---|---|
+| before | 88% | 79% | 50% | 36% |
+| now | 56% | 40% | 26% | 16% |
+
+Straight flying while under fire: from 14 to 26% of the time to 9 to 12%. Against a rookie, a person who does defend wins 90%. Not seen in the town yet, nor flown by Alan.
 **Bots decide by their health whether to ram (built 2026-12-25 on Alan's yes, live since version 2509 (2026-12-25); [decision](../decisions/2026-12-25-bots-ram-by-their-health.md)).** Before, only 1 rookie in 5 minded a
 player's plane coming at it, whatever its health. Now, once it sees you and has had its `reaction_seconds` (`BotService:dodges`,
 `Tactics.breakOff`; numbers `ram_even_share`, `break_off_seconds`, `personalities.*.nerve`):

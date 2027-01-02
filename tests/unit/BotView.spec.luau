@@ -133,6 +133,24 @@ function Spec.run()
   self:decide(p,b,100.9)
   assert(b.target==other and b.lastKnown==told,"it turns to where it was shot from")
  end)
+ test("shot at from behind for eight seconds, no skill of bot flies straight for long (Alan 2027-01-01)",function()
+  for _,tier in {"rookie","regular","experienced","ace"} do
+   local self,p,b,plane=pilot(walls,tier,made)
+   local other=plane("other",HERE+Vector3.new(0,0,150),-Vector3.zAxis)
+   local start=workspace:GetServerTimeNow();local still,longest=0,0
+   for i=1,60*8 do
+    local now=start+i/60;b.eye=nil
+    if i%18==0 then p.lastHitAt,p.lastHitBy=now,other end
+    if now>=b.nextDecision then b.nextDecision=now+b.reaction;self:decide(p,b,now) end
+    local before=b.heading
+    self:steer(p,b,1/60,now)
+    local v=p.drive.VectorVelocity;p.body.AssemblyLinearVelocity=v;p.body.Position+=v/60;p.body.CFrame=CFrame.lookAlong(p.body.Position,b.heading)
+    other.body.Position=p.body.Position-b.heading*150;other.body.CFrame=CFrame.lookAt(other.body.Position,p.body.Position)
+    still=math.deg(before:Angle(b.heading))*60<p.stats.yaw*.15 and still+1/60 or 0;if i>120 then longest=math.max(longest,still) end
+   end
+   assert(longest<1.3,string.format("%s: straight for %.1f seconds",tier,longest))
+  end
+ end)
  test("it follows a plane up a vent only when its last look had it going in there",function()
   local self,p,b,plane=pilot(walls,"ace",made)
   local other=plane("other",HERE,Vector3.yAxis)

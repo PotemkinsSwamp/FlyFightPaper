@@ -35,6 +35,12 @@ function Tactics.looks(share)
 	return share < .25 and .125 or share < .5 and .375 or 1
 end
 
+-- About how much health a plane that looks like this has left: what its kind of body usually has (slim, standard, heavy), by how damaged it looks. off: how wrong this pilot is.
+Tactics.USUAL = { slim = 92, standard = 140, heavy = 210 }
+function Tactics.guess(archetype, look, off)
+	return (Tactics.USUAL[archetype] or Tactics.USUAL.standard) * look * (1 + off)
+end
+
 -- Leave the current target (health share, nil = none in sight) for a damaged one in view? Judged well (smart): finish
 -- the plane you're about to fold, and never hop from one damaged plane to another (Alan: fewer points over time).
 -- Judged badly: go for whichever looks weaker.

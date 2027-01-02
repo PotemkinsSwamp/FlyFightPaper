@@ -49,7 +49,13 @@ function Spec.run()
 			assert(chance>0 and chance<=1 and (not previous or chance>previous),tier)
 			previous=chance
 		end
-		assert(Config.bots.profiles.ace.fight_back>=.9 and Config.bots.profiles.rookie.fight_back<=.2)
+		assert(Config.bots.profiles.ace.fight_back>=.9 and Config.bots.profiles.rookie.fight_back<=.5) -- (a rookie turned 15% of the time until Alan 2027-01-01: even the worst bot as good as the worst player)
+		local p=Config.bots.profiles
+		for i=2,#ORDER do local a,b=p[ORDER[i-1]],p[ORDER[i]];assert(b.shaken_seconds>a.shaken_seconds and b.hesitate_seconds[2]<a.hesitate_seconds[2] and b.overshoot>a.overshoot and b.misjudge<a.misjudge,ORDER[i]) end
+	end)
+	test("before a ram a bot goes by how big a plane is and how it looks, not by its number, and can be wrong",function()
+		assert(Tactics.guess("heavy",1,0)>Tactics.guess("standard",1,0) and Tactics.guess("standard",1,0)>Tactics.guess("slim",1,0))
+		assert(Tactics.guess("slim",.375,0)<Tactics.guess("slim",1,0) and Tactics.guess(nil,1,.5)==Tactics.USUAL.standard*1.5)
 	end)
 	test("better bots fly tricks more often and more exactly, steal and judge switches better (Alan 2026-11-08)",function()
 		local previous

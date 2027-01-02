@@ -199,7 +199,7 @@ local MOVES={
  split_s={{t=.8,roll=-75,pull=1.1},{t=1.4,roll=-10,pull=1.1},{t=.8,roll=90,pull=.8}},
  wingover={{t=1,roll=75,pull=1},{t=1.4,roll=15,pull=1.1}},
  flat_reverse={{t=2.4,roll=5,pull=1.1}},
- extend={{t=2,roll=-12,pull=.12}},
+ extend={{t=.7,roll=-12,pull=.55},{t=.8,roll=170,pull=.6},{t=.6,roll=15,pull=.55}}, -- (never ruler-straight: Alan 2027-01-01, "they start running away in a straight line")
  orbit={{t=5,roll=8,pull=.4}},
 }
 function Service:pickMove(b,weights,position)
@@ -492,6 +492,22 @@ end
 -- While playing the zone a bot only fights planes near it (leash = how far out, in zone radii).
 -- What a bot knows of another plane's health, 0 to 1: what it looks like (Tactics.looks), never the number.
 local function looks(other) return Tactics.looks(other.model:GetAttribute("Health")/other.stats.health) end
+-- How much it thinks that is in health, before a ram: by how big the plane looks (slim, standard, heavy) and how damaged, and it can be wrong, the
+-- more the worse the pilot (`misjudge`; one guess a plane until it looks different). It never knows the plane's own number (Alan 2027-01-01).
+local ARCHETYPE={};for _,part in require(Root.Generated.Catalog).structures do ARCHETYPE[part.id]=part.archetype end
+function Service:guess(b,other)
+ local look=looks(other)
+ b.guesses=b.guesses or {}
+ local g=b.guesses[other.id]
+ if not g or g.look~=look then g={look=look,off=b.random:NextNumber(-1,1)*b.profile.misjudge};b.guesses[other.id]=g end
+ return Tactics.guess(ARCHETYPE[other.loadout and other.loadout.body],look,g.off)
+end
+-- A rammer goes for it now and then, not every time a plane looks weaker: one roll a target, again after 12 seconds.
+function Service:wantsRam(p,b,now)
+ local r=b.ramRoll
+ if not r or r.who~=b.target or now-r.at>12 then r={who=b.target,at=now,yes=b.random:NextNumber()<.25+b.style.nerve*.5};b.ramRoll=r end
+ return r.yes and p.model:GetAttribute("Health")>=self:guess(b,b.target)*Config.bots.ram_health_ratio[b.tier]
+end
 local function nearZone(position,zone,leash)
  local c=zone.center
  return math.abs(position.Y-c[2])<=zone.half_height+150 and (position.X-c[1])^2+(position.Z-c[3])^2<=(zone.radius*leash)^2
@@ -549,6 +565,23 @@ function Service:trickStep(p,b,now,delta)
   b.extendUntil=self:startMove(b,now,"extend",{"extend",self:pickMove(b,b.profile.reverse_moves,p.body.Position)},side)
   b.dartOutUntil=b.extendUntil
  end
+end
+function Service:hesitate(b) return b.random:NextNumber(b.profile.hesitate_seconds[1],b.profile.hesitate_seconds[2]) end
+-- It has come round: the one it fights back against is in its sights again, so the move is over and the guns come first.
+function Service:turned(p,b,now,position,forward)
+ if not b.avenge or not b.target or not self:sees(p,b.target) then return false end
+ local to=b.target.body.Position-position
+ if to.Magnitude<40 or forward:Dot(to.Unit)<.75 then return false end
+ b.evadeUntil,b.move,b.stampUntil=now,nil,nil
+ return true
+end
+-- One move of a defence. The one shooting close behind it (`toward`): with chance `overshoot` it stamps on the brake as it turns, so the
+-- other flies past in front of its guns. Each next move goes the other way as often as the pilot is good (the scissors).
+function Service:defend(p,b,now,toward,moves,side)
+ if b.lastSide and now-(b.defendedAt or 0)<4 and b.random:NextNumber()<b.profile.overshoot then side=-b.lastSide end
+ b.lastSide,b.defendedAt=side,now
+ b.evadeUntil=self:startMove(b,now,"evade",{self:pickMove(b,moves,p.body.Position)},side)
+ b.stampUntil=toward and toward.Magnitude<220 and b.random:NextNumber()<b.profile.overshoot and now+b.random:NextNumber(.7,1.3) or nil
 end
 -- In a beginner room a bot turns by who is chasing it (BeginnerRules): the nearest player with it in front of them. That is
 -- the game going easier, not something the bot knows (sees, above): it never changes where the bot goes.
@@ -612,8 +645,8 @@ function Service:decide(p,b,now)
   if (position-b.lastPosition).Magnitude<25 and p.body.AssemblyLinearVelocity.Magnitude<40 then b.recoverUntil=now+2;b.recoverGoal=position-forward*140+Vector3.new(0,65,0) end
   b.lastPosition=position;b.lastCheck=now
  end
- -- Break away when shot at (a hit, or a shot passing close), but not on every pellet: a bot that dodges each hit
- -- can never be caught. Bots never read where an enemy is pointing (Alan's note 17): only shots tell them.
+ -- Shot at (a hit, or a shot passing close), it defends itself until the shots have stopped for shaken_seconds: move after move, with only
+ -- hesitate_seconds between them (Alan 2027-01-01: one dodge and then straight on made every skill easy). Bots never read where an enemy is pointing (Alan's note 17): only shots tell them.
  -- The break is a flown maneuver (hard turn, snake, barrel roll, split-S, wingover).
  -- Bots get the same eraser warnings a player sees (Alan, 2026-10-13), but use them like pilots of their skill:
  -- each lock-on and each eraser gets one roll (eraser_notice, eraser_break), so even veterans miss some, and a
@@ -632,7 +665,7 @@ function Service:decide(p,b,now)
  if incoming and now>=b.breakAt and not (b.move and b.move.eraserBreak and now<(b.evadeUntil or 0)) then
   b.evadeUntil=self:startMove(b,now,"evade",{"break_turn"},b.random:NextNumber()<.5 and -1 or 1)
   b.move.eraserBreak=true
-  b.nextEvade=b.evadeUntil+b.profile.evade_cooldown_seconds*b.style.evade_cooldown_factor
+  b.nextEvade=b.evadeUntil+self:hesitate(b)
  elseif locking and not incoming and now>=(b.nextEvade or 0) then
   local side=b.random:NextNumber()<.5 and -1 or 1
   for _,other in pairs(self.flight.pilots) do
@@ -652,7 +685,7 @@ function Service:decide(p,b,now)
   if from and b.avenge and b.avenge.who==attacker then b.lastSeen,b.lastKnown,b.lastVelocity=now,from.position,from.velocity end
   if from and b.run and b.run.by==attacker then b.run.threat=from.position end
  end
- if now>=(b.nextEvade or 0) and shotAt>(b.lastEvadedHit or 0) then
+ if now>=(b.nextEvade or 0) and now-shotAt<b.profile.shaken_seconds and (shotAt>(b.lastEvadedHit or 0) or not (attacker and Beginner.row(attacker))) then
   b.lastEvadedHit=shotAt
   -- Inside the ducts and on a street run it never dodges (a dodge among the buildings is a crash).
   if not b.duct and not b.run then
@@ -670,14 +703,14 @@ function Service:decide(p,b,now)
    local answer,spot="dodge",nil
    if from then
     local fresh=not (b.diveRoll and b.diveRoll.by==attacker and now-b.diveRoll.at<20)
-    if fresh then b.diveRoll={by=attacker,at=now,fights=b.random:NextNumber()<b.profile.fight_back} end
+    if fresh then b.diveRoll={by=attacker,at=now,fights=p.duel~=nil or b.random:NextNumber()<b.profile.fight_back*(Beginner.row(attacker) and .3 or 1)} end
     answer=Tactics.onShot(model:GetAttribute("Health")/p.stats.health,Config.bots.run_below_health,fresh and b.random:NextNumber()<b.profile.town_dive_chance,b.diveRoll.fights)
     if answer=="run" then
      spot=air.routes:runSpot(position,forward,from.position)
      if not spot then answer=b.diveRoll.fights and "fight" or "dodge" end
     end
    end
-   local easy=attacker and Beginner.row(attacker) -- (a beginner's shots: it mostly just flies on)
+   local easy=attacker and Beginner.row(attacker);b.easy=easy~=nil -- (a beginner's shots: it mostly just flies on)
    if easy and answer~="fight" and b.random:NextNumber()>=easy.dodge then b.evadeUntil=now
    elseif spot then b.run={spot=spot,by=attacker,threat=from.position,untilAt=now+b.random:NextNumber(10,15)};b.evadeUntil=now
    elseif answer=="fight" then
@@ -685,12 +718,10 @@ function Service:decide(p,b,now)
     b.avenge={who=attacker,untilAt=b.pursueUntil}
     b.lastSeen,b.lastKnown,b.lastVelocity=now,from.position,from.velocity
     local toward=from.position-position
-    if forward:Dot(toward.Unit)<0 then -- it is behind: come round toward it
-     b.evadeUntil=self:startMove(b,now,"evade",{self:pickMove(b,b.profile.reverse_moves,position)},forward:Cross(Vector3.yAxis):Dot(toward)>=0 and 1 or -1)
+    if forward:Dot(toward.Unit)<0 then self:defend(p,b,now,toward,b.profile.reverse_moves,forward:Cross(Vector3.yAxis):Dot(toward)>=0 and 1 or -1) -- it is behind: come round toward it
     else b.evadeUntil=now end
-   else b.evadeUntil=self:startMove(b,now,"evade",{self:pickMove(b,b.profile.evade_moves,position)},side) end
-   -- The rest starts once the move is flown, so long moves don't chain into one endless dodge.
-   b.nextEvade=b.evadeUntil+b.profile.evade_cooldown_seconds*b.style.evade_cooldown_factor
+   else self:defend(p,b,now,from and from.position-position,b.profile.evade_moves,side) end
+   b.nextEvade=b.evadeUntil+(easy and b.profile.evade_cooldown_seconds*b.style.evade_cooldown_factor or self:hesitate(b))
   end
  end
  local kills=self.flight.records[p.id] and self.flight.records[p.id].kills or 0
@@ -743,7 +774,7 @@ function Service:decide(p,b,now)
    if not run.spot then b.run=nil end
    b.mode="run";b.target=nil;b.goal=run.spot or position+forward*200
   end
- elseif b.evadeUntil and now<b.evadeUntil then
+ elseif b.evadeUntil and now<b.evadeUntil and not self:turned(p,b,now,position,forward) then
   b.mode="evade";b.goal=position+forward*200
  elseif b.celebrateUntil and now<b.celebrateUntil then
   b.mode="celebrate";b.goal=position+forward*200
@@ -783,16 +814,13 @@ function Service:decide(p,b,now)
   if seen then
    b.mode="chase";b.goal=b.target.body.Position
    -- Rammers fly straight into a weaker plane on purpose: the plane with less health loses a ram.
-   local health=p.model:GetAttribute("Health")
-   if b.film then b.move=nil elseif b.quirks.rammer and (b.target.body.Position-position).Magnitude<160
-    and health>=looks(b.target)*b.target.stats.health*Config.bots.ram_health_ratio[b.tier] then b.mode="ram"
+   if b.film then b.move=nil elseif b.quirks.rammer and (b.target.body.Position-position).Magnitude<160 and self:wantsRam(p,b,now) then b.mode="ram"
    elseif self.day and self.day:rams(p) and (b.target.body.Position-position).Magnitude<300 then b.mode="ram" end -- (Gold Rush: a golden plane has no weapons, and its ram wins)
-   -- Overshot: the target slipped behind us at close range. Extend away, then reverse back toward it
-   -- (flat turn, wingover or split-S) instead of knife-fighting in a circle nobody wins.
+   -- Overshot: the target slipped behind us at close range. Reverse back toward it at once (flat turn, wingover or split-S).
    local delta=b.target.body.Position-position
    if not b.film and delta.Magnitude<150 and forward:Dot(delta.Unit)<-.2 then
     local side=forward:Cross(Vector3.yAxis):Dot(delta)>=0 and 1 or -1
-    b.extendUntil=self:startMove(b,now,"extend",{"extend",self:pickMove(b,b.profile.reverse_moves,position)},side)
+    b.extendUntil=self:startMove(b,now,"extend",{self:pickMove(b,b.profile.reverse_moves,position)},side)
    end
    self:trickStep(p,b,now,delta)
    -- The target takes a hole (plan step 3): one roll per hole and target (again after 10 s), hole_follow_chance to
@@ -876,7 +904,7 @@ function Service:dodges(p,b,other,t,now)
  local c=b.coming[other.id]
  if not c or now-c.last>1.5 then c={since=now,roll=b.random:NextNumber()};b.coming[other.id]=c end
  c.last=now
- return now-c.since>=b.reaction and t<=Tactics.breakOff(Config.bots,b.profile,b.style.nerve,p.model:GetAttribute("Health"),looks(other)*other.stats.health,c.roll)
+ return now-c.since>=b.reaction and t<=Tactics.breakOff(Config.bots,b.profile,b.style.nerve,p.model:GetAttribute("Health"),self:guess(b,other),c.roll)
 end
 function Service:steer(p,b,dt,now)
  local position=p.body.Position
@@ -936,6 +964,11 @@ function Service:steer(p,b,dt,now)
   -- People don't fly ruler lines: drift side to side and up and down while cruising (never down under the floor).
   goal+=(p.body.CFrame.RightVector*math.sin(now*.6+b.seed)*.45+Vector3.yAxis*math.sin(now*.37+b.seed*1.7)*.15)*(goal-position).Magnitude
   goal=Vector3.new(goal.X,math.max(goal.Y,floor+20),goal.Z)
+ end
+ -- Under fire nobody flies a ruler line, wherever they are going (the moves above are turns already).
+ if not flown and not duct and not p.pal and not b.film and b.direct and now-(b.heardShot or -9)<b.profile.shaken_seconds and b.mode~="chase" and b.mode~="ram" and b.mode~="repair" and b.mode~="unstuck" then
+  local swing=b.profile.weave*(b.easy and .5 or 1)*(goal-position).Magnitude
+  goal+=(p.body.CFrame.RightVector*math.sin(now*3.4+b.seed)+Vector3.yAxis*math.sin(now*2.3+b.seed*1.7)*.5)*swing
  end
  local delta=goal-position
  local direction=delta.Magnitude>.1 and delta.Unit or p.body.CFrame.LookVector
@@ -1035,11 +1068,14 @@ function Service:steer(p,b,dt,now)
   and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25
  -- A wall inside the look-ahead among the buildings (plan step 2): it eases off the same way.
  braking=braking or b.avoid~=nil and position.Y<270 and not p.pal and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25 and not b.film
+ -- And as people do: a stamp on the brake in a turn, to let the one behind fly past (defend).
+ braking=braking or b.mode=="evade" and now<(b.stampUntil or 0) and (p.model:GetAttribute("Lift") or 0)>p.stats.lift*.25 and not p.pal and not b.film
  p.brakeHeld=braking
  if p.model:GetAttribute("Braking")~=braking then p.model:SetAttribute("Braking",braking) end -- shown for measuring
  local ease=Config.flight.speed_ease_per_s*dt
  b.brakeShare=(b.brakeShare or 1)+math.clamp((braking and Config.flight.brake_speed_factor or 1)-(b.brakeShare or 1),-ease,ease)
- local tight=braking and Config.flight.brake_turn_factor or 1
+ local tight,follow=1,Config.flight.velocity_response
+ if braking then tight,follow=FlightRules.drift(p.drive.VectorVelocity.Magnitude,p.stats.speed,math.deg(b.heading:Angle(direction))) end -- (the same drift as a player's)
  -- Same autopilot as human pilots: the bot only chooses where to aim.
  local desired
  desired,b.bank,p.orientation.CFrame=FlightRules.autopilot(b.heading,b.bank,direction,p.stats.yaw*nimble*(p.pal and .8 or 1)*tight,p.stats.pitch*nimble*(p.pal and .8 or 1)*tight,dt)
@@ -1062,7 +1098,7 @@ function Service:steer(p,b,dt,now)
  b.momentum=lift>0 and FlightRules.dive(b.momentum,desired,cruise,dt) or nil
  local velocity=FlightRules.velocity(desired,speed*(b.momentum or cruise)/cruise,lift,p.model:GetAttribute("Updraft") or 0,b.glide,cruise)
  if now<(p.model:GetAttribute("DeflectUntil") or 0) then local normal=p.model:GetAttribute("CollisionNormal") or Vector3.zero;velocity-=normal*math.min(0,velocity:Dot(normal));velocity+=normal*Config.flight.graze_slide_push_studs_s end
- p.drive.VectorVelocity=p.drive.VectorVelocity:Lerp(velocity,1-math.exp(-Config.flight.velocity_response*dt))
+ p.drive.VectorVelocity=p.drive.VectorVelocity:Lerp(velocity,1-math.exp(-follow*dt))
  if lead and (lead-position).Magnitude>.1 then self.combat.info[p.id].aim=aimError((lead-position).Unit,b,now) end
  -- Triggers are hand work too: checked every frame against the live lead, not held between decisions. Like a player,
  -- a bot shoots whenever that gun's mark would show on its target (gunAim). Each gun aims at its own lead, like the player's
