@@ -1,6 +1,8 @@
 # Latest FlyFightPaper handoffs
 
-START HERE for [Snow Day on Low](handoff-2026-12-31-update-one-lane-light-snow.md).
+START HERE for [Local Flight Club](handoff-2027-01-01-update-one-lane-flight-club.md).
+
+Previous [Snow Day on Low](handoff-2026-12-31-update-one-lane-light-snow.md).
 
 Previous [Light Lab and assistance memory](handoff-2026-12-31-update-one-lane-light-lab.md).
 
