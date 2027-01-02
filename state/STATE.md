@@ -2,7 +2,7 @@
 
 ## Since Alan last checked
 
-- [Flight Club](../docs/playtests/2027-01-01-flight-club.md) is a local walkthrough only. The published games are unchanged.
+- Alan rejected the first [Flight Club walkthrough](../future/flight-club/DESIGN.md). Claude has the revised design brief. The published games are unchanged.
 
 - [Snow Day on Low](../docs/playtests/2026-12-31-light-snow.md) passed the 12-plane Studio check. Flying was smoother. Studio memory was higher.
 
@@ -20,7 +20,7 @@ Review the [backlog](../future/update-one/BACKLOG.md) and [integration gates](..
 
 ## Waiting on Alan
 
-- Try 1 for the desk, 2 for the Bell Tower and 3 for the volcano. Compare the shop, courts and view of passing planes.
+- When ready, resume with the [two-deck volcano layout](../docs/decisions/2027-01-01-flight-club-plaza.md). The current local copy still has the old layout.
 
 - Check Snow Day on a phone in a blizzard. Watch the ice warnings and the snowman as you approach.
 

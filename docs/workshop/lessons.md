@@ -4,6 +4,8 @@ Hard-won rules from building this game. Each one cost real time (or, once, Alan'
 Claude's private memory on 2026-10-15 so everyone working on the game can see them. Add a lesson when the same
 mistake would be easy to make twice.
 
+For [Flight Club](../decisions/2027-01-01-flight-club-plaza.md), the first strip layout missed the center of the real volcano. Before generating location art, photograph measured placeholders in the full room from the actual player camera. Use that shot as the structural input and separate game images for style. Compare the result from the same camera before modeling.
+
 For the [Update 1 journal](../decisions/2026-12-22-pilot-journal.md), mockup approval covers layout only. Check existing UIAssets, TornPaper, PaperUI and ChestPapersLayout first. Never turn a mockup into an uploaded sheet without approval. Check the shortest and longest task at actual phone scale. Roblox can grow a short TextScaled objective larger than its title under UIScale.
 
 **Compare foreground flight only (2026-12-19).** A background Studio window can render at 15 FPS while physics remains at 60. Discard takeoff, podium and focus changes. Compare the same camera, traffic and treatment order. Hiding a city with local transparency can increase draw calls. [FlightTest checks](../playtests/2026-12-19-shredder.md#object-isolation).

@@ -1,5 +1,7 @@
 # Flight Club | Local walkthrough
 
+**Design review pending.** The first walkthrough was rejected for scale, placement and style. See the [returning pilot design history](DESIGN.md) and [corrected plaza](../../docs/decisions/2027-01-01-flight-club-plaza.md) before reusing any measurements.
+
 [Location decision](../../docs/decisions/2027-01-01-flight-club.md) and [Studio test](../../docs/playtests/2027-01-01-flight-club.md).
 
 ## Where it stands

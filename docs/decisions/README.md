@@ -1,5 +1,7 @@
 # Decisions
 
+- [2027-01-01 Flight Club plaza, deck positions and concept photography](2027-01-01-flight-club-plaza.md)
+
 - [2027-01-01 Flight Club walkthrough](2027-01-01-flight-club.md)
 
 - [2026-12-31 Low-detail Lab and remembered assistance](2026-12-31-light-lab.md)

@@ -1,5 +1,7 @@
 # Menus and HUD
 
+The [returning pilot menu study](../../future/flight-club/DESIGN.md) tracks four alternative first views and the current Flight Club proposal. The live menu has not been replaced.
+
 ## What the player sees
 Every screen is made of classroom crafts: a bulletin-board main menu, a kraft-folder hangar, lined-paper results, crayon lettering. In flight the HUD shows the aim circle and nose dot, health, Lift and boost, weapon readiness and heat, lock-on warnings, enemy markers with edge arrows, the kill feed and the round strip.
 
