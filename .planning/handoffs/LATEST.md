@@ -20,8 +20,8 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [Bots defend themselves; the duel ending is next](handoff-2027-01-01-1900-beta-lane-bots-defend-themselves.md). Built, not in FFP Test yet (389 there). Next: the winners' scene exciting and right for every emote, emote change in a duel, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
-Previous (beta): [Duel pay, roof and all servers](handoff-2027-01-01-1807-beta-lane-duel-pay-roof-and-all-servers.md)
+★ START HERE (beta): [The duel's ending is rebuilt, the emote strip is in](handoff-2027-01-01-1923-beta-lane-duel-ending-hits.md). Built, not in FFP Test yet (389 there). Next: Alan's look in Studio, then FFP Test on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
+Previous (beta): [Bots defend themselves](handoff-2027-01-01-1900-beta-lane-bots-defend-themselves.md)
 
 
 
