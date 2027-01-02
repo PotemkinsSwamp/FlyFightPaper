@@ -31,8 +31,7 @@ day Players' pick. How each plays, with its numbers: [the plan](../plan/COME-BAC
 
 His choices of 2027-01-02, all built but the blimp's win: [the modes after the playtest](../decisions/2027-01-02-the-modes-after-the-playtest.md).
 
-**Open:** how the blimp's win looks (beats sent to him), and the start card with the new name (made, waits for his upload go; the
-one in the game still says the old name). **Not provable in the hidden copy:** characters in the glass box (it has none).
+**Open:** how the blimp's win looks (beats sent to him). The Homework Turn-In card is uploaded and in the game; all of this is saved in FFP Test (version 425), not published. **Not provable in the hidden copy:** characters in the glass box (it has none).
 
 ### Before that (2027-01-01)
 Built for January 7. In FFP Test since 2027-01-01, 16:42; not in the public game. All six modes, their screens, the vote on the clothesline and the page to choose a mode are in, with

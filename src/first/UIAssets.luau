@@ -335,8 +335,8 @@ return {
 		cardGrab = { "rbxassetid://129219011754930", 6, 4, 1011, 504 },
 		cardInk = { "rbxassetid://129219011754930", 4, 524, 1016, 488 },
 		-- cards-2.png
-		cardHomework = { "rbxassetid://130756549789080", 4, 10, 1016, 492 },
-		cardGold = { "rbxassetid://130756549789080", 4, 520, 1016, 495 },
+		cardHomework = { "rbxassetid://125764607594403", 4, 10, 1016, 492 },
+		cardGold = { "rbxassetid://125764607594403", 4, 520, 1016, 495 },
 		-- cards-3.png
 		cardLast = { "rbxassetid://82351451883175", 4, 8, 1016, 495 },
 		cardBlimp = { "rbxassetid://82351451883175", 4, 521, 1016, 493 },

@@ -20,7 +20,7 @@ Previous (marketing): [TikTok and Moments read, creators picked](handoff-2026-12
 
 [First Fold trails saved](handoff-2026-12-09-1629-trails-lane-first-fold-saved.md). Cloud version 1623 includes Dragon gold and ash, unpublished. Next check ordinary equipment with two players.
 
-★ START HERE (beta): [The winners' circle on the bell tower is built](handoff-2027-01-02-0355-beta-lane-winners-on-the-bell-tower.md). Synced into the FFP Test Studio window, not saved, not in FFP Test yet (389 there). Next: Alan's answer on the blimp's win and on the card's upload, save and FFP Test. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
+★ START HERE (beta): [The winners' circle on the bell tower is built](handoff-2027-01-02-0355-beta-lane-winners-on-the-bell-tower.md). Since then the Homework Turn-In card is uploaded (125764607594403) and all is saved in FFP Test as version 425, NOT published (389 is online there; he said "don't publish"). Next: Alan's answer on the blimp's win; publish to FFP Test only on his go. Holds: publish, saves by hand, uploads, a Play while he is at the PC, products and prices, the public game.
 Previous (beta): [Alan's five choices on the modes are built](handoff-2027-01-02-0310-beta-lane-modes-choices-built.md)
 
 
