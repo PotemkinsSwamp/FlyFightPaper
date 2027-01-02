@@ -1,12 +1,14 @@
 # Latest FlyFightPaper handoffs
 
-**START HERE.** [Flight Club ground sites and FFP Test 353](handoff-2027-01-01-update-one-lane-ground-club.md). Local only. See the same design record for Alan's notes and the remaining work.
+**START HERE.** [New Menu and concept images](handoff-2027-01-02-update-one-lane-new-menu.md). Launch Desk is the 0.5 Beta candidate. Flight Club is an Update 1 concept.
+
+Previous [Flight Club ground sites and FFP Test 353](handoff-2027-01-01-update-one-lane-ground-club.md). Local only. See the same design record for Alan's notes and the remaining work.
 
 Previous [Volcano stands](handoff-2027-01-01-update-one-lane-volcano-stands.md).
 
 Previous menu study. [Returning pilot menu and Flight Club](handoff-2027-01-01-update-one-lane-menu-to-flight-club.md). Alan rejected the strip layout.
 
-**Clarification from Alan.** The "additional opportunity" in the January 1 handoff was [Autopilot](../../future/flight-club/DESIGN.md#5-players-matches-and-intermission). That question is settled. The stand-in keeps the pilot's visible name and seated avatar. Its activity never changes that player's stats, rewards or costs.
+**Clarification from Alan.** The "additional opportunity" in the January 1 handoff was [Autopilot](../../future/flight-club/NEW-MENU.md#5-players-matches-and-intermission). That question is settled. The stand-in keeps the pilot's visible name and seated avatar. Its activity never changes that player's stats, rewards or costs.
 
 Previous [Local Flight Club](handoff-2027-01-01-update-one-lane-flight-club.md).
 
