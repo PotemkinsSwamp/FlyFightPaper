@@ -59,7 +59,7 @@ local function seat(me,scene,origin)
     body.Name=me.DisplayName
     local hum=body:FindFirstChildOfClass("Humanoid")
     if hum then hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None;hum.EvaluateStateMachine=false end
-    body:PivotTo(origin*CFrame.new(-56,6.05,40))
+    body:PivotTo(origin*(if me:GetAttribute("PlaceView")=="Volcano" then CFrame.new(-44,6.05,114) else CFrame.new(-56,6.05,40)))
     body.Parent=scene
     return body
 end
@@ -127,6 +127,13 @@ local function fill(id,t)
     local far=if id=="Volcano" then -83 else -30
     local base=locations[id]
     local points={{-11.8,10.2,65,0},{9.07,-7.55,-90,.373},{22.87,2.105,-90,.373},{28.53,7.495,90,.373},{-4,far,8,0},{14, -21, -41,0}}
+    if id=="Volcano" then
+        points={{-23,25,-30,0},{0,0,0,0},{0,0,0,0},{0,0,0,0},{-5,-108,8,0},{-39,5,69,0}}
+        for j,q in {V(-13.9,0,-10.15),V(5.2,0,1.31),V(13.9,0,9.69)} do
+            local pt=locations.courts*q
+            points[j+1]={pt.X,pt.Z,if j==3 then 136 else -44,.56}
+        end
+    end
     for _,template in templates:GetChildren() do
         local i=tonumber(template.Name)
         if people[i] then continue end

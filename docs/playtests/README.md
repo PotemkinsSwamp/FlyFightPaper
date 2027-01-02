@@ -1,5 +1,7 @@
 # Playtests
 
+- [2027-01-01 Inside the volcano, matched concept views](2027-01-01-volcano-plaza.md)
+
 - [2027-01-01 Flight Club in the full maps](2027-01-01-flight-club.md)
 
 - [2026-12-31 Snow Day with 12 Mythical planes](2026-12-31-light-snow.md)

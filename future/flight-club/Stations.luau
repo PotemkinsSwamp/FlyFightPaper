@@ -7,6 +7,14 @@ local list={
     {"Practice","training",21,-23},{"Duels","duel",18.8,12.4},
     {"Observation","watch",0,-20}
 }
+local spots=require(script.Parent.Locations)
+local plaza={}
+for i,t in list do
+    local k=({"Shop","Hangar","Rewards","Missions","Training","Duels","Overlook"})[i]
+    local v=spots.plaza[k]
+    plaza[i]={t[1],t[2],v[1],v[2]}
+end
+table.insert(plaza,{"Observation","watch",0,104})
 local sign=Font.new("rbxasset://fonts/families/Kalam.json",Enum.FontWeight.Bold)
 function Stations.bind(me,screen,onExit)
     local root=game.ReplicatedStorage.FlyFightPaper
@@ -44,12 +52,26 @@ function Stations.bind(me,screen,onExit)
         if not enabled then button.Visible=false;return end
         local best,title=5.6,nil
         nextAction=nil
-        for _,target in list do
+        for _,target in (if id=="Volcano" then plaza else list) do
             local d=(pos-V(target[3],0,target[4]))*V(1,0,1)
             if d.Magnitude<best then best=d.Magnitude;title=target[1];nextAction=target[2] end
         end
         local mat
-        if math.abs(pos.X-18.8)<13.8 then
+        if id=="Volcano" then
+            local q=spots.courts:PointToObjectSpace(pos)*V(1,0,1)
+            for _,k in {-1,1} do
+                for _,team in {-1,1} do
+                    for _,z in {-10.15,1.31,9.69} do
+                        local pt=V(k*9.55+team*4.35,0,z)
+                        if (q-pt).Magnitude<3.83 then
+                            title=(if z<0 then "1v1" else "2v2")..(if team<0 then "  •  Red" else "  •  Blue")
+                            nextAction="duel"
+                            mat=spots.courts*(pt+V(0,.504,0))
+                        end
+                    end
+                end
+            end
+        elseif math.abs(pos.X-18.8)<13.8 then
             for _,k in {-1,1} do
                 for _,side in {-1,1} do
                     local x=18.8+6.9*k+2.83*side
@@ -71,7 +93,7 @@ function Stations.bind(me,screen,onExit)
             if f then
                 local pt=require(script.Parent.Locations)[id]*(mat*2)
                 for _,p in f:GetChildren() do
-                    if p.Name=="Round" and p.Size.Y>8.8 and (p.Position-pt).Magnitude<1 then
+                    if p.Name=="Round" and p.Size.Y>(if id=="Volcano" then 15 else 8.8) and (p.Position-pt).Magnitude<1 then
                         last=p;p.Color=Color3.fromRGB(255,212,43);break
                     end
                 end

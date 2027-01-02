@@ -125,11 +125,12 @@ local function arrive()
         cam.FieldOfView=72
         cam.CameraType=Enum.CameraType.Custom
         cam.CameraSubject=ch:FindFirstChildOfClass("Humanoid")
-        me.CameraMaxZoomDistance=30;me.CameraMinZoomDistance=30
+        local dist=if id=="Volcano" then 45 else 30
+        me.CameraMaxZoomDistance=dist;me.CameraMinZoomDistance=dist
         for j=1,9 do
             run.RenderStepped:Wait()
             if current~=counter then return end
-            cam.CFrame=CFrame.lookAt(root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,10,29)),root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,4,-18)))
+            cam.CFrame=CFrame.lookAt(root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,12,dist-1)),root.Position+spots[id]:VectorToWorldSpace(Vector3.new(0,4,-18)))
         end
         me.CameraMinZoomDistance=3;me.CameraMaxZoomDistance=140
     end)
@@ -194,6 +195,9 @@ local function stop()
     local id=me:GetAttribute("PlaceView")
     local flipped=stopName=="Missions" or stopName=="Rewards"
     local dir=spots[id].LookVector*(if flipped then -1 else 1)
+    if id=="Volcano" and spots.plaza[stopName] then
+        dir=(spots[id]*CFrame.Angles(0,math.rad(spots.plaza[stopName][3]),0)).LookVector
+    end
     local cam=workspace.CurrentCamera
     for i=1,7 do
         run.RenderStepped:Wait()
@@ -210,7 +214,7 @@ local function enter()
     if me:GetAttribute("InMatch") then return end
     leaving=false
     me:SetAttribute("ClubWalking",true)
-    remote:FireServer(me:GetAttribute("PlaceView") or "Bell")
+    remote:FireServer(me:GetAttribute("PlaceView") or "Volcano")
 end
 tour.Activated:Connect(enter)
 me:GetAttributeChangedSignal("Arrival"):Connect(arrive)

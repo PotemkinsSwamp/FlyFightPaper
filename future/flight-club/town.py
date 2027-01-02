@@ -12,6 +12,7 @@ def rotation(ax,ay,az):
     a,b,c=map(deg,(ax,ay,az))
     return mul(mul((cos(b),0,sin(b),0,1,0,-sin(b),0,cos(b)),(1,0,0,0,cos(a),-sin(a),0,sin(a),cos(a))),(cos(c),-sin(c),0,sin(c),cos(c),0,0,0,1))
 class Scene:
+    yaw=0
     def __init__(self,name):
         self.name=name
         self.xml=E.Element('roblox',version='4')
@@ -22,10 +23,15 @@ class Scene:
         self.parent=group(label,self.base);self.origin=V
     def part(self,name,x,y,z,w,h,d,col,angles=V,kind=1,mat=272,solid=False,alpha=0):
         assert min(w,h,d)>0
-        ps=group(name,self.parent,'Part').find('Properties')
-        for k,yes in [('Anchored',True),('CanCollide',solid),('CanTouch',False),('CanQuery',solid),('CastShadow',alpha==0)]:
+        ps=group(name,self.parent,'Seat' if name=='Sit' else 'Part').find('Properties')
+        for k,yes in [('Anchored',True),('CanCollide',solid),('CanTouch',name=='Sit'),('CanQuery',solid),('CastShadow',alpha==0)]:
             prop(ps,'bool',k,str(yes).lower())
-        prop(ps,'token','shape',kind);prop(ps,'token','Material',mat)
+        if name!='Sit':prop(ps,'token','shape',kind)
+        prop(ps,'token','Material',mat)
+        if self.yaw:
+            t=deg(self.yaw)
+            x,z=x*cos(t)+z*sin(t),z*cos(t)-x*sin(t)
+            angles=(angles[0],angles[1]+self.yaw,angles[2])
         prop(ps,'float','Transparency',alpha)
         prop(ps,'Color3uint8','Color3uint8',0xff000000+int(col,16))
         for name2 in ['TopSurface','BottomSurface']:prop(ps,'token',name2,0)
@@ -349,37 +355,148 @@ def detail(s):
         a=j*pi/9
         p('Practice ring',2.11*sin(a),4.7+2.11*cos(a),3.27,.77,.22,.29,[red,blue,sun,jade,cream,blue][j%6],(0,0,-20*j))
     # The dark desk apron is the walking path. Keep the central lane clear.
-    if s.name=='Volcano':
-        s.module('Lab field kit')
+
+def plaza(s):
+    # Pilot units. Local +Z is each building's entrance. The two decks straddle
+    # the actual tunnel, whose center is at world X=0. No changes to the map.
+    p=s.part
+    s.module('Chamber')
+    s.disc(0,-.44,0,157,.84,'bf945c',solid=True)
+    for r,c in [(40,navy),(39,cream),(37,'c88e53'),(35,'e6bb79')]:
+        s.disc(0,.003+(40-r)*.007,0,r,.016,c)
+    for j in range(64):
+        a=deg(j*360/64)
+        p('Walk limit',77*sin(a),6,77*cos(a),8,12,.6,navy,(0,j*360/64,0),alpha=1,solid=True) if abs(sin(a))>.245 else None
+        if j%2==0 and abs(sin(a))>.27:
+            p('Rib',69*sin(a),26,69*cos(a),1,54,1.2,oak,(-17,j*360/64,0),mat=512)
+            s.ball(63*sin(a),26,63*cos(a),1.6,1.6,1.6,'ffe197',mat=288)
+    def turn(name,x,z,a):
+        s.module(name)
+        s.origin=(x,0,z)
+        s.yaw=a
+    def reset():
+        s.yaw=0
+    def seat(x,z):
+        for i in [-1,1]:
+            p('Support',x+i*3.5,.82,z,.44,1.65,2.5,navy,solid=True)
+            p('Post',x+i*3.5,2,z-1,.44,3.9,.45,navy,solid=True)
+        for i in range(3):
+            p('Plank',x,1.64,z-.75+i*.75,9,.25,.69,oak,solid=True)
+        for y in [2.7,3.54]:p('Plank',x,y,z-1.16,9,.68,.25,wood,solid=True)
+        for i in [-1,1]:p('Sit',x+2.25*i,1.77,z,3.9,.14,1.95,navy,solid=True,alpha=1)
+    for side in [-1,1]:
+        turn('North deck' if side==-1 else 'South deck',0,0,0 if side==-1 else 180)
+        p('Walk',0,-.45,-93,37.5,.84,43,'e8bd77',solid=True)
+        p('Deck edge',0,-2,-102,65,3.76,30,edge,solid=True)
+        p('Walk',0,-.08,-102,64,.1,29,'e8bd77',solid=True)
+        for k in (-1,1):
+            p('Edge',k*18.9,2,-81,.5,5,14,oak,solid=True)
+            for x,z,w,d in [(32*k,-102,.5,30),(k*25,-87.6,14,.5),(k*16,-116,32,.5)]:
+                p('Rail',x,3.1,z,w,.46,d,navy)
+                p('Rail',x,1.5,z,w,.22,d,wood)
+                p('Walk limit',x,5,z,w,10,d,navy,solid=True,alpha=1)
+                for t in range(5):
+                    p('Post',x+(t-2)*w*.25,1.7,z+(t-2)*d*.25,.6,3.4,.6,oak)
+            seat(21*k,-92)
+        scope(s,8,-111)
+        for k in (-1,1):
+            p('Post',k*15,9,-65,1.5,18,1.5,navy,solid=True)
+            for j,c in enumerate([red,sun,teal]):p('Band',k*15,1+1.5*j,-65,2,1.45,2,c)
+        p('Header',0,17,-65,35,5.6,1.15,navy)
+        label(s,'FLIGHT CLUB',0,17,-64.32,33,4.7,cream,0,navy)
+        reset()
+    # Six independent shopfronts. All face the origin.
+    for name,x,z,a,w,d,c in [
+        ('Shop',-38,36,134,38,23,red),('Duels',38,36,-134,40,33,blue),
+        ('Hangar',-55,0,90,32,21,teal),('Rewards',55,0,-90,32,21,'b84935'),
+        ('Training',-36,-39,43,34,21,blue),('Missions',36,-39,-43,34,21,jade)]:
+        turn(name,x,z,a)
+        front=d/2
+        duel=name=='Duels'
+        p('Border',0,.064,0,w,.17,d,edge,solid=True)
+        p('Mat',0,.17,0,w-.5,.065,d-.5,'f6d59f',solid=True)
         for side in [-1,1]:
-            for z in [-57,-78]:
-                x=26*side
-                bench(s,x,z)
-                pot(s,x+side*4.65,z,1.7)
-                p('Book',x,1.55,z+4.3,6,.85,3.37,blue if side==-1 else red,solid=True)
-                p('Pages',x,1.57,z+4.4,5.85,.57,3.4,ivory)
-                for j in range(2):p('Support',x+1.94*(j*2-1),.66,z+4.3,.44,1.32,2.52,oak,solid=True)
-                s.disc(x-1.7,2.52,z+4.34,1.43,1.1,'ffca28')
-                for t in range(6):
-                    pencil(s,x-1.7+.45*sin(t*1.047),2.83,z+4.34+.45*cos(t*1.047),1.25+.46*sin(t*7),.11)
-            # Oversized science fair molecule displays on the two front corners.
-            x=28*side
-            s.disc(x,.42,-89,5.8,.82,navy)
-            p('Mast',x,4,-89,.37,7,.37,grey)
-            s.ball(x,7,-89,3.9,3.9,3.9,blue)
-            for j in range(4):
-                a=pi*j/2+.69
-                p('Bond',x+sin(a)*2.7,7+cos(a)*2.7,-89,.29,4.6,.29,ivory,(0,0,-math.degrees(a)))
-                s.ball(x+sin(a)*4.9,7+cos(a)*4.9,-89,2.18,2.18,2.18,[sun,red,jade,sky][j])
+            for j in [-1,1]:
+                p('Pillar',side*(w/2-.45),7.1,j*(front-.55),.88,14,.88,oak,solid=True)
+                p('Band',side*(w/2-.45),1.34,j*(front-.55),1.15,2.35,1.12,c)
+        p('Wall',0,6.2,-front+.2,w-.5,12,.52,c if not duel else navy,solid=True)
+        p('Header',0,13.7,front-.6,w+1,2.3,1.52,c)
+        label(s,name.upper(),0,14.62,front+.47,17 if not duel else 18,4.3,cream,0,ink)
+        if not duel:
+            p('Roof',0,13.35,0,w+1,.62,d+1,c,solid=True)
+            for j in range(11):
+                p('Awning',(j-5)*w/11,12.08,front+.5,w/11,.38,3.5,c if j%2==0 else cream,(14,0,0))
+        if duel:
+            for k in [-1,1]:
+                for count,t in [(1,-10.15),(2,5.5)]:
+                    cx=k*9.55
+                    depth=9 if count==1 else 17.5
+                    p('Border',cx,.3,t,18,.17,depth,navy,solid=True)
+                    for side in [-1,1]:
+                        xx=cx+side*4.35
+                        shade=red if side<0 else blue
+                        p('Mat',xx,.42,t,8.58,.12,depth-.5,shade,solid=True)
+                        for h in range(count):
+                            zz=t+(h-(count-1)*.5)*8.38
+                            s.disc(xx,.504,zz,7.65,.04,ivory)
+                            s.disc(xx,.544,zz,6.67,.04,shade)
+                    p('Peg',cx,2.2,t-depth/2,.34,4.4,.36,oak)
+                    label(s,str(count)+'v'+str(count),cx,4.4,t-depth/2+.22,5,2.28,cream)
+            label(s,'1v1',0,9,-front+.7,8,3,cream)
+            for side in [-1,1]:p('Flag',side*11,9,-front+.58,11,3,.13,red if side<0 else blue)
+        if name=='Shop':
+            p('Counter',0,2,-5,20,3.65,3.3,navy,solid=True)
+            for side in [-1,1]:
+                x1=side*10
+                s.disc(x1,1.4,4,9,2.4,navy,solid=True)
+                s.disc(x1,2.7,4,8.8,.27,sun)
+                s.disc(x1,2.9,4,7.9,.14,cream,mat=288)
+                for j in range(3):
+                    p('Shelf',side*11,4+2.65*j,-10,12,.28,2,oak)
+                    for h in range(4):p('Stock',side*11-4.1+2.78*h,5+j*2.65,-10,2.29,1.77,1.84,[sun,navy,jade,cream][(h+j)%4])
+            label(s,'Shop',0,8.4,-10.7,8,3.8,cream)
+        elif name=='Hangar':
+            s.disc(0,1.13,0,17,1.8,navy,solid=True)
+            s.disc(0,2.11,0,16,.16,sun)
+            for q in [-1,1]:
+                p('Cabinet',q*12,3,-7,5,5.7,4,red,solid=True)
+                for j in range(4):p('Band',q*12,1+j*1.3,-4.9,4.2,.4,.22,cream)
+        elif name=='Rewards':
+            for q in [-1,1,0]:
+                y=1 if q else 1.35
+                p('Cabinet',q*9.8,2.65*y,-1,7*y,5*y,6*y,sun if not q else blue,solid=True)
+                p('Curved lid',q*9.8,5*y,-1,7*y,6*y,6*y,red if not q else sky,kind=2)
+                p('Band',q*9.8,4*y,-1,1.6*y,2*y,6.2*y,oak)
+        elif name=='Training':
+            for q in [-1,0,1]:
+                for j in range(4):s.disc(9*q,6.9,-6+j*.21,7.65-1.95*j,.32,red if j%2==0 else cream,True)
+            p('Counter',0,2,4,26,3.6,3,oak,solid=True)
+        elif name=='Missions':
+            p('Cork',0,6.1,-5,28,11.4,1,card,solid=True)
+            for q in [-1,0,1]:
+                label(s,['Daily','Weekly','Goals'][q+1],q*8.8,9.4,-4.17,8,2.7,cream)
+                for j in range(2):p('Paper',q*8.8,3+j*3,-4.2,6.9,2.53,.15,ivory,(0,0,q*3-j*4))
+        reset()
+    for k in [-1,1]:
+        for j in [-1,1]:
+            turn('Seating',k*20,j*12,-120*k if j>0 else -60*k)
+            seat(0,0)
+            reset()
+    turn('Pilot station',-22,57,0)
+    p('Seat',0,1.7,0,3.1,.54,3,blue,solid=True)
+    p('Console',0,2.47,-2.2,5.7,.38,1.7,oak,solid=True)
+    p('Chair support',0,.85,0,.7,1.7,.7,navy)
+    s.save()
 
 def make(which):
     s=Scene(which);p=s.part
     # One pilot unit = two studs. No movement of the surrounding map.
-    lab=which=='Volcano';desk=which=='Desk'
-    far= -95 if lab else (-36 if desk else -43)
-    back=37 if desk else (41 if lab else 52)
-    w=34 if not lab else 37
-    p('Walk',0,-.37,(back+far)*.5,2*w,.66,back-far,'41455b' if lab else 'dab16b',alpha=0 if desk or lab else 1,solid=True)
+    if which=='Volcano':return plaza(s)
+    desk=which=='Desk'
+    far= -36 if desk else -43
+    back=37 if desk else 52
+    w=34
+    p('Walk',0,-.37,(back+far)*.5,2*w,.66,back-far,'dab16b',alpha=0 if desk else 1,solid=True)
     wall(s,0,back,2*w,1)
     for side in (-1,1):wall(s,w*side,(far+back)*.5,1,back-far)
     if desk:
@@ -389,7 +506,7 @@ def make(which):
         for x in [-28,28]:
             for i in range(3):
                 p('Tape',x,.025,16+i*1.3,7,.052,.75,['eee4c6','d79050','d3e4ad'][i])
-    if not lab and not desk:
+    if not desk:
         for side in [-1,1]:
             p('Station apron',side*19,-.006,0,26.5,.075,22.3,'f6e4b8',solid=True)
             for z in [-42,42]:
@@ -401,44 +518,7 @@ def make(which):
     for x in ([] if which=='Bell' else [-5,-3,-1,1,3,5]):p('Crosswalk',x,.062,10.5,1.04,.058,2.8,ivory)
     shop(s);duels(s);extras(s);detail(s)
     s.module('Lookout')
-    if lab:
-        # From X=92 to X=282, with a deck level with the Kraft base.
-        p('Deck edge',0,-1.84,-69.57,74,3.55,51.4,black,solid=True)
-        for x in [-12,12]:
-            p('Deck seam',x,.08,-68,.24,.03,48,'85908d')
-        for k in (-1,1):
-            wall(s,k*27,-41,16,19)
-            rail(s,37*k,0,-73,44,True)
-            rail(s,19*k,0,-41,19,True)
-            for j in range(4):pot(s,k*18,-27-6*j,1.45)
-        s.module('The cone')
-        # Folded paper seams and illuminated veins trace the existing inner shell.
-        # Match the inner wall, leaving the tunnel and both endpoints unobstructed.
-        for i in range(26):
-            a=i*360/26
-            if abs(sin(deg(a)))<.39:continue
-            for k in range(6):
-                def at(j):
-                    y=j*10
-                    t=deg(a+(.9 if j%2==1 else -.9))
-                    radius=77.5-.31*y
-                    return (radius*sin(t),y,46-radius*cos(t))
-                u,v=at(k),at(k+1)
-                mid=tuple((u[h]+v[h])*.5 for h in range(3))
-                vec=[v[h]-u[h] for h in range(3)]
-                length=math.dist(u,v)
-                yaw=math.degrees(math.atan2(vec[0],vec[2]))
-                ang=(math.degrees(math.acos(10/length)),yaw,0)
-                if i%3==0:
-                    p('Lava vein',*mid,4.9,length+.55,3.25,'ba3d15',ang)
-                    p('Lava vein',*mid,2.79,length+.24,3.87,'fb6b21',ang,mat=288,alpha=.26)
-                else:p('Rib',*mid,1.36,length+.21,1.33,oak,ang,mat=512)
-        for k in (-1,1):
-            for j in range(3):
-                p('Light fixture',k*28,10,19-j*17,.91,2.7,.92,wood)
-                s.ball(k*28,9.75,19-j*17,1.28,1.26,1.21,'fff462',mat=288)
-        p('Observation barrier',0,7,far,74,15,.66,black,solid=True,alpha=1)
-    if not desk and not lab:
+    if not desk:
         wall(s,0,far,w*2,1)
     else:
         rail(s,0,0,far+1,w*2)
@@ -449,7 +529,7 @@ def make(which):
     bench(s,-16,-16.3);bench(s,17,-16.3)
     for x in [-10,10]:
         pot(s,x,-13,1.1);pot(s,x,12.8,.88)
-    sign(s,-26 if lab else -20,0,which)
+    sign(s,-20,0,which)
     s.module('Pilot station')
     # Autopilot demonstration seat is outside the walking lane.
     p('Seat',-28,1.7,20,3.1,.54,3,blue,solid=True)
@@ -480,7 +560,7 @@ def trim(s):
                 p('Porthole',x+side*7.8,5.8,-31.3+2.1*j,.2,2.47,1.75,navy)
                 p('Porthole',x+side*7.92,5.8,-31.3+2.1*j,.12,2.22,1.54,sky)
     # A second face on the arch for pilots walking back into town.
-    z=-26 if s.name=='Volcano' else -20
+    z=-20
     backlabel(s,'FLIGHT CLUB',0,15,z-.72,21,3.15)
     for side in [-1,1]:
         for j in range(5):
@@ -492,20 +572,6 @@ def trim(s):
     p('Notebook',-28.3,2.73,18.07,2.6,.13,.76,cream)
     for j in range(3):s.disc(-26.55+.5*j,2.8,18.08,.39,.22,[jade,red,sun][j])
     label(s,'Pilot desk',-28,1.82,18.69,4.7,1.23,ivory)
-    if s.name=='Volcano':
-        # A mounted exterior sign on the reverse of the portal, facing the deck.
-        backlabel(s,'FLIGHT CLUB',0,36.4,-39,28.8,5.39)
-        for x in [-10,10]:
-            p('Strut',x,35.34,-36.5,.37,.58,6.67,wood)
-        for side in [-1,1]:
-            for j in range(5):
-                p('Tape',side*14,.11,-52-j*8,4.4,.12,.69,'ffd960',(0,32*side,0))
-            for z1 in [-62,-76]:
-                x=31*side
-                s.disc(x,.14,z1,6.7,.21,teal)
-                for k in range(4):
-                    p('Grid',x-2.4+1.6*k,.29,z1,.08,.03,4.5,'9bcbbb')
-                    p('Grid',x,.29,z1-2.4+1.6*k,4.5,.03,.08,'9bcbbb')
     if s.name=='Desk':
         # Side-on landing stripes give each approach a clear threshold.
         for side in [-1,1]:

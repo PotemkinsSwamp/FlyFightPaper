@@ -2,7 +2,7 @@
 
 **Design record for Claude | January 1, 2027 | Alan's project**
 
-Alan is deciding what returning pilots should see when they join Fly Fight Paper. He chose to explore a walkable social lobby. He has **rejected the current visual execution**. The immediate goal is to see a convincing location in his actual game. No lobby design has been approved for release.
+Alan is deciding what returning pilots should see when they join Fly Fight Paper. He chose to explore a walkable social lobby. He has **rejected the current visual execution**. The new [volcano comparison](../../docs/playtests/2027-01-01-volcano-plaza.md) uses measured placeholders and matched camera views. Alan is reviewing the ideas. No lobby design has been approved for release.
 
 Start with the [latest volcano plan and camera instructions](../../docs/decisions/2027-01-01-flight-club-plaza.md) if continuing the design. This page preserves how we got here. The [local build guide](README.md) and [Studio record](../../docs/playtests/2027-01-01-flight-club.md) distinguish the working demo from future features.
 

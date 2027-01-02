@@ -1,12 +1,12 @@
 # Flight Club | Local walkthrough
 
-**Design review pending.** The first walkthrough was rejected for scale, placement and style. See the [returning pilot design history](DESIGN.md) and [corrected plaza](../../docs/decisions/2027-01-01-flight-club-plaza.md) before reusing any measurements.
+**Design review pending.** The [volcano placeholder review](../../docs/playtests/2027-01-01-volcano-plaza.md) replaces the first Lab strip. The desk and Bell Tower retain the earlier study. The concepts are separate artwork. See the [returning pilot design history](DESIGN.md) and [corrected plaza](../../docs/decisions/2027-01-01-flight-club-plaza.md) before reusing any measurements.
 
 [Location decision](../../docs/decisions/2027-01-01-flight-club.md) and [Studio test](../../docs/playtests/2027-01-01-flight-club.md).
 
 ## Where it stands
 
-This is a single-player study in FlightClub.rbxlx alongside the Update 1 worktree. Keep it unpublished. It opens at the Bell Tower. The scenery and original screens come from the full ThreeMaps export with the private version 10 adaptations. The build checks each of the 467 original scripts against those adaptations plus explicit tour hooks. It checks the original Workspace and Lighting sections byte for byte. It does not download a place on demand.
+This is a single-player study in FlightClub.rbxlx alongside the Update 1 worktree. Keep it unpublished. It opens inside the volcano. During a tour the server defers automatic map changes and allows explicit tour switches. The volcano uses its own station positions, floor circles and two deck exits. The scenery and original screens come from the full ThreeMaps export with the private version 10 adaptations. The build checks each of the 467 original scripts against those adaptations plus explicit tour hooks. It checks the original Workspace and Lighting sections byte for byte. It does not download a place on demand.
 
 ## Rules
 

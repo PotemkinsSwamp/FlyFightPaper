@@ -36,6 +36,15 @@ end
 local profiles={}
 local active
 local changing=false
+-- Keep a background ballot from retiring the visible room during the tour.
+local prepare,enter=rounds.prepareRoom,rounds.enterMap
+function rounds:prepareRoom(room)
+    if not active then return prepare(self,room) end
+end
+function rounds:enterMap(mode)
+    if active and not changing then return mode end
+    return enter(self,mode)
+end
 local function choose(key)
     local room=if key=="Volcano" then "Lab" else "Town"
     if workspace:GetAttribute("ActiveRoom")~=room then
@@ -50,6 +59,13 @@ local function choose(key)
         active.Parent=workspace
     end
 end
+local function stand(h)
+    if h and h.SeatPart then
+        local joint=h.SeatPart:FindFirstChild("SeatWeld")
+        h.Sit=false
+        if joint then joint:Destroy() end
+    end
+end
 local function move(player,key)
     if not stands[key] then return end
     player:SetAttribute("PlaceView",key)
@@ -57,9 +73,10 @@ local function move(player,key)
     if not character then return end
     local root=character:FindFirstChild("HumanoidRootPart")
     if root then
+        stand(character:FindFirstChildOfClass("Humanoid"))
         root.AssemblyAngularVelocity=Vector3.zero
         root.AssemblyLinearVelocity=Vector3.zero
-        character:PivotTo(locations[key]*CFrame.new(locations.spawn*scale))
+        character:PivotTo(locations[key]*CFrame.new((if key=="Volcano" then Vector3.new(0,4.4,42) else locations.spawn)*scale))
     end
     player:SetAttribute("Arrival",(player:GetAttribute("Arrival") or 0)+1)
 end
@@ -82,7 +99,7 @@ local function added(player)
     local a=auto.new(player.DisplayName,level)
     profiles[player]=a
     report(player,a)
-    player:SetAttribute("PlaceView","Bell")
+    player:SetAttribute("PlaceView","Volcano")
     player:SetAttribute("Plane",1)
     local function spawn(character)
         local root=character:WaitForChild("HumanoidRootPart",10)
@@ -150,8 +167,9 @@ event.OnServerEvent:Connect(function(player,action)
     elseif not player:GetAttribute("ClubVisit") then return
     elseif entrances[action] and player.Character then
         local key=player:GetAttribute("PlaceView")
-        local d=entrances[action]
-        local z=if action=="Overlook" and key=="Volcano" then -85 else d[2]
+        local d=if key=="Volcano" then locations.plaza[action] else entrances[action]
+        local z=d[2]
+        stand(player.Character:FindFirstChildOfClass("Humanoid"))
         local root=player.Character:FindFirstChild("HumanoidRootPart")
         if root then
             root.AssemblyLinearVelocity=Vector3.zero

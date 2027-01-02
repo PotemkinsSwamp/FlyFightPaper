@@ -108,8 +108,10 @@ function Kit.flying(base,key,view,me)
     local p1=Kit.display(view,3,6.3)
     local p2=Kit.display(view,2,6.3)
     local pad=Kit.display(view,4,14)
+    local shop=if key=="Volcano" then C(-76,0,72)*A(0,math.rad(134),0) else CFrame.identity
+    local hangar=if key=="Volcano" then C(-110,10,0) else C(-40,6,-57)
     local clock=workspace:GetServerTimeNow()
-    local scope=if key=="Volcano" then -224 elseif key=="Desk" then -107 else -34
+    local scope=if key=="Volcano" then -272 elseif key=="Desk" then -107 else -34
     local function pass(t,phase)
         local a=t*.73+phase
         local x=math.sin(a)
@@ -150,9 +152,9 @@ function Kit.flying(base,key,view,me)
         aim(front,pass(t,0),pass(t+.03,0),.52*math.cos(t*1.46))
         aim(chase,pass(t,-.45),pass(t+.03,-.45),.65*math.cos(t*1.46-.9))
         aim(loop,intercept(t),intercept(t+.03),.47*math.sin(t*1.37))
-        pad:PivotTo(base*C(-40,6+.32*math.sin(t*1.7),-57)*A(.12,t*.54,.09))
-        p1:PivotTo(base*C(-49.2,8.57+.25*math.cos(t*2),11.56)*A(.44,2.4+t*.6,-.24))
-        p2:PivotTo(base*C(-26.8,8.45+.25*math.sin(t*2),11.56)*A(.32,1.4-t*.63,.18))
+        pad:PivotTo(base*hangar*C(0,.32*math.sin(t*1.7),0)*A(.12,t*.54,.09))
+        p1:PivotTo(base*shop*C(if key=="Volcano" then -20 else -49.2,9.5+.25*math.cos(t*2),if key=="Volcano" then 8 else 11.56)*A(.44,2.4+t*.6,-.24))
+        p2:PivotTo(base*shop*C(if key=="Volcano" then 20 else -26.8,9.5+.25*math.sin(t*2),if key=="Volcano" then 8 else 11.56)*A(.32,1.4-t*.63,.18))
         local role=me:GetAttribute("Controller")
         if not role or role=="Pilot" then
             if ghost then ghost:Destroy();ghost=nil end
@@ -179,7 +181,7 @@ function Kit.flying(base,key,view,me)
             return V(34*math.sin(phase),15+skill+5*math.cos(2*phase),z+10*math.sin(2*phase))
         end
         local cf=CFrame.lookAt(route(age),route(age+.02))*A(0,0,.16*skill*math.cos(age))
-        local desk=C(-56,9.8,32)*A(0,0,0)
+        local desk=if key=="Volcano" then C(-44,9.8,105) else C(-56,9.8,32)*A(0,0,0)
         if me:GetAttribute("Landing") then
             anchor=anchor or cf
             cf=anchor:Lerp(desk,math.clamp((now-(me:GetAttribute("LandingAt") or now))/1.5,0,1))
